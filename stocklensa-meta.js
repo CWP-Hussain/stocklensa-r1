@@ -85,6 +85,7 @@
   window.SL_META_TEXTS = {
     en: {
       insightTitle: 'Metadata Insight',
+      metaStrategy: 'Metadata Strategy',
       fromCurrentOutput: 'From current output',
       fromCurrentOutputNote: 'These numbers are computed from the assets shown on this page right now — not from trends, the saved pool, or history.',
       basedOn: 'Based on {n} assets',
@@ -133,6 +134,7 @@
     },
     roman: {
       insightTitle: 'Metadata Insight',
+      metaStrategy: 'Metadata Strategy',
       fromCurrentOutput: 'Maujooda output se',
       fromCurrentOutputNote: 'Ye numbers is waqt page par dikhaye gaye assets se calculate huwe hain — trends, saved pool ya history se nahi.',
       basedOn: '{n} assets ki buniyad par',
@@ -181,6 +183,7 @@
     },
     bn: {
       insightTitle: 'মেটাডেটা ইনসাইট',
+      metaStrategy: '\u09ae\u09c7\u099f\u09be\u09a1\u09c7\u099f\u09be \u0995\u09cc\u09b6\u09b2',
       fromCurrentOutput: 'বর্তমান আউটপুট থেকে',
       fromCurrentOutputNote: 'এই সংখ্যাগুলো এই মুহূর্তে পাতায় দেখানো অ্যাসেট থেকেই হিসাব করা হয়েছে — ট্রেন্ড, সংরক্ষিত পুল বা ইতিহাস থেকে নয়.',
       basedOn: '{n}টি অ্যাসেটের ভিত্তিতে',
@@ -406,8 +409,8 @@
       return '<tr><td>' + esc(k.keyword) + '</td><td>' + fmt(k.count) + '</td><td>' + Math.round(k.share * 100) + '%</td></tr>';
     }).join('');
     el.innerHTML =
-      '<section class="sl-meta-panel" data-slmeta-insight>' +
-      '<div class="sl-meta-head"><h3>' + esc(tr('insightTitle')) + ' ' + infoBtn('infoInsight') + '</h3>' +
+      '<section class="sl-meta-panel' + (opts.highlight ? ' sl-meta-panel--highlight' : '') + '" data-slmeta-insight>' +
+      '<div class="sl-meta-head"><h3>' + esc(tr('insightTitle')) + ' ' + infoBtn('infoInsight') + '</h3>' + (opts.highlight ? '<span class="sl-meta-strategy-tag">' + esc(tr('metaStrategy')) + '</span>' : '') +
       '<span class="sl-meta-source">' + esc(tr('fromCurrentOutput')) + '</span></div>' +
       '<p class="sl-meta-note">' + esc(tr('fromCurrentOutputNote')) + '</p>' +
       '<p class="sl-meta-sample">' + esc(tr('basedOn').replace('{n}', fmt(ins.sampleSize))) + '</p>' +
@@ -423,12 +426,14 @@
       '<div><h4>' + esc(tr('perType')) + '</h4>' +
       '<div class="sl-table-wrap"><table class="sl-table sl-meta-table"><thead><tr><th>' + esc(tr('fileType')) + '</th><th>' + esc(tr('assets')) + '</th><th>' + esc(tr('titleLength')) + '</th><th>' + esc(tr('keywordCount')) + '</th><th>' + esc(tr('downloads')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '</div></div>' +
+      (opts.hideActions ? '' :
       '<div class="sl-meta-actions">' +
       '<button type="button" class="btn" data-slmeta-handoff>' + esc(tr('generatePrompt')) + '</button>' +
       '<button type="button" class="btn2" data-slmeta-export="csv">' + esc(tr('exportCsv')) + '</button>' +
       '<button type="button" class="btn2" data-slmeta-export="json">' + esc(tr('exportJson')) + '</button>' +
       '<button type="button" class="btn2" data-slmeta-export="txt">' + esc(tr('exportTxt')) + '</button>' +
-      '</div></section>';
+      '</div>') + '</section>';
+    if (!opts.hideActions) {
     el.querySelector('[data-slmeta-handoff]').addEventListener('click', function () { openHandoffModal(ins, assets); });
     el.querySelectorAll('[data-slmeta-export]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -437,6 +442,7 @@
         exporters.download('stocklensa-metadata.' + f, text, f === 'json' ? 'application/json' : f === 'csv' ? 'text/csv' : 'text/plain');
       });
     });
+    }
     return ins;
   }
 
@@ -936,7 +942,7 @@
     }
     var f = files && files.length ? files : filesFromCache('contrib');
     if (!f.length) { mount.innerHTML = ''; return null; }
-    return renderInsight(mount, f);
+    return renderInsight(mount, f, {highlight:true});
   }
   function mountDeepAnalysis(files) {
     var host = document.getElementById('slDeepContent');
@@ -984,6 +990,8 @@
     s.id = 'sl-meta-styles';
     s.textContent = [
       '.sl-meta-panel{background:var(--surface,#0e1628);border:1px solid var(--border,#1e293b);border-radius:14px;padding:16px;margin:12px 0}',
+      '.sl-meta-panel--highlight{border-color:var(--accent,#f43f5e);box-shadow:0 0 0 3px rgba(244,63,94,.14)}',
+      '.sl-meta-strategy-tag{display:inline-block;background:linear-gradient(90deg,#f43f5e,#f59e0b);color:#fff;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}',
       '.sl-meta-panel h3,.sl-meta-panel h4{margin:0 0 8px}',
       '.sl-meta-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}',
       '.sl-meta-source{display:inline-block;background:var(--accent,#f43f5e);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}',
