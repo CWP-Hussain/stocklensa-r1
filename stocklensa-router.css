@@ -123,12 +123,40 @@
 }
 
 .sl-router-more-sheet {
+  /* Overlay sheet ABOVE the fixed bottom bar (not an expansion of it):
+     absolute, anchored to the bar's top edge, so page content is never
+     pushed or covered by the bar itself. */
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px;
-  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  max-height: 62vh;
+  overflow-y: auto;
+  padding: 12px 12px 14px;
   border-top: 1px solid var(--border2, #1e293b);
+  border-radius: 18px 18px 0 0;
   background: var(--surface, #0f172a);
+  box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* BUG 1 (2026-12-02): `display:grid` above overrides the `hidden`
+   attribute (unlike the desktop menu, which had this rule). Without it
+   the sheet is always visible, covers content and blocks taps. */
+.sl-router-more-sheet[hidden] {
+  display: none;
+}
+
+/* BUG 6 (2026-12-02): the active link inside the sheet/menu must be a
+   compact, subtle highlight — never a full-width gradient banner. */
+.sl-router-more-sheet .sl-router-link.active,
+.sl-router-more-menu .sl-router-link.active {
+  background: rgba(244, 63, 94, 0.14);
+  color: var(--accent-hi, #fb7185);
+  border-color: rgba(244, 63, 94, 0.35);
+  box-shadow: none;
 }
 
 @media (max-width: 900px) {

@@ -283,7 +283,12 @@ function nodeCheck(code, label) {
     execFileSync('node', ['--check', tmp], { stdio: 'pipe' });
     return null;
   } catch (e) {
-    return (e.stdout || e.stderr || Buffer.from(String(e.message))).toString().slice(0, 400);
+    /* NOTE (2026-12-02): e.stdout is ALWAYS a Buffer — even an empty one,
+       which is truthy — so `e.stdout || e.stderr` silently swallowed every
+       syntax error and the gate passed broken code. Check .length first. */
+    const errText = (e.stderr && e.stderr.length ? e.stderr.toString()
+      : (e.stdout && e.stdout.length ? e.stdout.toString() : String(e.message || 'node --check failed')));
+    return errText.slice(0, 400) || ('node --check failed (exit ' + e.status + ')');
   } finally {
     try { fs.unlinkSync(tmp); } catch (e) {}
   }

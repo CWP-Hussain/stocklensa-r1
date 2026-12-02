@@ -16,7 +16,7 @@ compatibility_date = "2026-11-29"
 [[d1_databases]]
 binding = "DB"
 database_name = "stocklensa-market"
-database_id = "REPLACE_WITH_YOUR_D1_ID"
+database_id = "e3b530e0-f369-4627-90c0-995495a675d2"
 
 [vars]
 CONTRIBUTE_ENABLED = "true"

@@ -54,6 +54,7 @@
 const ALLOWED_ORIGINS = new Set([
   "https://stocklensa.com",
   "https://stocklensa.pages.dev",
+  "https://stocklensa-r1.pages.dev", // R1 rebuild (2026-12-02) — new Pages site
 ]);
 
 const FILE_TYPES = ["Photo", "Illustration", "Vector", "Video", "Template", "3D"];
