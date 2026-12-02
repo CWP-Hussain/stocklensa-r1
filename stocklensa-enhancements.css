@@ -1,0 +1,78 @@
+/* StockLensa v2.6.1 — refined workspace navigation, analytics, tables and contextual help */
+:root{--sl-panel:rgba(15,24,43,.96);--sl-glow:rgba(244,63,94,.14)}
+html.light{--sl-panel:rgba(255,255,255,.96);--sl-glow:rgba(244,63,94,.08)}
+html{scroll-padding-top:132px}
+#research,#results,#metaChecker,#watchlist,#trends,#market-insights,#category-pulse,#feedback{scroll-margin-top:132px}
+/* R1: the old workspace nav (.sl-workspace-nav) was retired — navigation
+   is owned by stocklensa-router.js (SLRouter). Rules removed, not restyled. */
+.sl-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin:2px 0 16px}
+.sl-panel-head h3,.sl-panel-head h2{margin:0;font-size:clamp(18px,2.2vw,23px);letter-spacing:-.025em}
+.sl-panel-head p{margin:5px 0 0;max-width:780px}
+.sl-filter-panel{margin:14px 0;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface2)}
+.sl-filter-title{font-size:13px;font-weight:850;margin-bottom:10px;display:flex;align-items:center;gap:4px}
+.sl-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sl-filter-grid label{display:grid;gap:5px;color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.sl-filter-grid input,.sl-filter-grid select{width:100%;min-width:0;background:var(--surface);color:var(--text);border:1px solid var(--border2);border-radius:10px;padding:10px;font:inherit;font-size:13px;text-transform:none;letter-spacing:normal}
+.sl-filter-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.sl-analytics{display:grid;gap:14px}
+.sl-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sl-stat-card{padding:14px;border:1px solid var(--border);border-radius:13px;background:var(--surface2);min-width:0}
+.sl-stat-card span{display:flex;align-items:center;gap:3px;color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.045em}
+.sl-stat-card b{display:block;margin-top:5px;font-size:22px;letter-spacing:-.03em;font-family:"JetBrains Mono",monospace;overflow-wrap:anywhere}
+.sl-data-note{padding:10px 12px;margin:0;border:1px solid var(--blue-border);border-radius:11px;background:var(--blue-soft);color:var(--muted);font-size:12px}
+.sl-two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sl-analytic-card{min-width:0;padding:15px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.sl-analytic-card h4{margin:0 0 12px;font-size:14px;display:flex;align-items:center;gap:2px}
+.sl-bars{display:grid;gap:10px}
+.sl-bar-row{display:grid;gap:5px}
+.sl-bar-top{display:flex;justify-content:space-between;gap:10px;font-size:12px}
+.sl-bar-top span{color:var(--muted);overflow-wrap:anywhere}
+.sl-bar-track{height:8px;border-radius:99px;background:var(--surface3);overflow:hidden}
+.sl-bar-track i{display:block;height:100%;border-radius:99px;background:var(--grad);min-width:2px;transition:width .35s ease}
+.sl-keyword-list{display:flex;gap:7px;flex-wrap:wrap}
+.sl-keyword{display:inline-flex;gap:7px;align-items:center;border:1px solid var(--border);border-radius:9px;padding:7px 9px;background:var(--surface2);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
+.sl-keyword:hover{border-color:var(--accent);background:var(--accent-soft)}
+.sl-keyword small{color:var(--muted);font-size:10px}
+.sl-ai-split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sl-ai-split>div{padding:12px;border-radius:11px;background:var(--surface2)}
+.sl-ai-split b{display:block;font-size:21px;font-family:"JetBrains Mono",monospace}
+.sl-ai-split span{font-size:11px;color:var(--muted)}
+.sl-stacked{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--surface3);margin-top:12px}
+.sl-stacked i{background:var(--accent)}.sl-stacked span{background:var(--blue)}
+.sl-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+.sl-table{width:100%;border-collapse:collapse;min-width:560px;background:var(--surface)}
+.sl-table th,.sl-table td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--border);font-size:12px;vertical-align:middle}
+.sl-table th{color:var(--muted);background:var(--surface2);font-size:10px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.sl-table td{color:var(--text)}.sl-table tr:last-child td{border-bottom:0}
+.sl-table td small{display:block;color:var(--muted);font-size:10px}
+.sl-table-actions{display:flex;gap:6px;flex-wrap:wrap}
+.sl-score{display:inline-flex;align-items:center;padding:4px 8px;border:1px solid var(--green);border-radius:8px;color:var(--green);font-weight:850;font-family:"JetBrains Mono",monospace}
+.sl-collecting{padding:18px;border:1px dashed var(--border2);border-radius:14px;background:var(--surface2)}
+.sl-collecting b{font-size:15px}.sl-collecting p{color:var(--muted);font-size:13px;margin:7px 0 0}
+.sl-trend-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sl-trend-card{position:relative;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface);min-width:0}
+.sl-trend-title{font-size:13px;font-weight:850;line-height:1.45}.sl-trend-meta{font-size:10px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+.sl-trend-gains{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.sl-trend-gains>div{padding:10px;border-radius:10px;background:var(--surface2)}.sl-trend-gains b{display:block;color:var(--green);font-size:19px;font-family:"JetBrains Mono",monospace}.sl-trend-gains span{font-size:10px;color:var(--muted)}
+.sl-copy-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}.sl-copy-actions button{font-size:11px;padding:8px;justify-content:center}.sl-copy-actions button:last-child{grid-column:1/-1}
+.sl-coverage-note{margin:8px 0 12px;padding:10px 12px;border:1px solid var(--blue-border);border-radius:10px;background:var(--blue-soft);color:var(--muted);font-size:12px;font-weight:700}
+#conceptModal .modal-actions{position:sticky;bottom:-24px;z-index:5;padding:12px 0 4px;margin-top:14px;background:linear-gradient(180deg,transparent,var(--surface) 28%);}
+#conceptModal .modal-box{scrollbar-gutter:stable}
+#market-insights .tabs{flex-wrap:wrap}
+#mi-view-deep,#mi-view-trending{scroll-margin-top:130px}
+@media(max-width:900px){.sl-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sl-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sl-trend-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.sl-filter-grid,.sl-two-col,.sl-trend-grid{grid-template-columns:1fr}.sl-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sl-stat-card{padding:11px}.sl-stat-card b{font-size:18px}.sl-panel-head{align-items:stretch}.sl-panel-head>.btn2{align-self:flex-start}.sl-ai-split{grid-template-columns:1fr 1fr}.sl-copy-actions{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.sl-bar-track i{transition:none}}
+
+/* Category Pulse heatmap tiles — sample-relative, not marketplace-wide */
+.sl-pulse-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 14px}
+.sl-pulse-tile{--pulse-tint:rgba(100,116,139,.10);padding:13px;border:1px solid var(--border);border-radius:13px;background:linear-gradient(145deg,var(--pulse-tint),var(--surface));min-width:0}
+.sl-pulse-tile[data-band="strong"]{--pulse-tint:rgba(16,185,129,.15);border-color:rgba(16,185,129,.36)}
+.sl-pulse-tile[data-band="medium"]{--pulse-tint:rgba(245,158,11,.13);border-color:rgba(245,158,11,.32)}
+.sl-pulse-tile[data-band="limited"]{--pulse-tint:rgba(100,116,139,.12)}
+.sl-pulse-tile-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:13px}
+.sl-pulse-tile-head b{overflow-wrap:anywhere}.sl-pulse-tile-head span{font:800 12px "JetBrains Mono",monospace;white-space:nowrap}
+.sl-pulse-meter{height:7px;background:var(--surface3);border-radius:99px;overflow:hidden;margin:11px 0 9px}.sl-pulse-meter i{display:block;height:100%;border-radius:99px;background:var(--grad)}
+.sl-pulse-tile-stats{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;color:var(--muted);font-size:10px}
+@media(max-width:900px){.sl-pulse-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.sl-pulse-tiles{grid-template-columns:1fr}}

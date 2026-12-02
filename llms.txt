@@ -1,0 +1,21 @@
+# StockLensa
+
+> StockLensa is a free research tool for Adobe Stock contributors. It shows what actually sells — download counts, demand and competition — so contributors can research before they create.
+
+- Free to use, no sign-up, no login, no paywall.
+- Each user adds their own free Apify key (and a Gemini key for AI features). Keys stay in the user's own browser.
+- Features: keyword research, contributor research, asset lookup by ID, download counts and downloads-per-month, Market Insights (a shared, opt-in pool of public asset data), Lensa Creative Studio (original concepts and production prompts), metadata checking, saved results and exports in CSV, JSON and TXT.
+- Download counts are research estimates from Adobe Stock's public catalog, not Adobe's official sales figures. Nothing on the site guarantees downloads, acceptance or sales.
+- StockLensa is independent. It is not affiliated with, endorsed by or sponsored by Adobe Inc.
+
+## Pages
+
+- [StockLensa](https://stocklensa.com/): the tool
+- [About](https://stocklensa.com/about/)
+- [Why StockLensa](https://stocklensa.com/why-stocklensa/)
+- [Contact](https://stocklensa.com/contact/)
+- [Privacy Policy](https://stocklensa.com/privacy/)
+- [Terms of Use](https://stocklensa.com/terms/)
+- [Disclaimer](https://stocklensa.com/disclaimer/)
+- [Blog](https://stocklensa.com/blog/)
+- [Sitemap](https://stocklensa.com/sitemap/)

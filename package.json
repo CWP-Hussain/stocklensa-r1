@@ -1,0 +1,1 @@
+{"name":"stocklensa-blog","scripts":{"build":"node build-blog.js"}}

@@ -1,0 +1,202 @@
+/* StockLensa R1 — Hash router styles (stocklensa-router.css)
+ * NEW file for the R1 rebuild. Midnight Tech brand:
+ * Navy #0A0F1E, Rose #F43F5E, Amber #F59E0B, gradient Rose -> Amber on the
+ * ACTIVE nav item only (PRD section 5). Uses the site's own CSS variables
+ * (--surface, --text, --muted, --border2, --grad) where they exist so the
+ * dark/light theme toggle keeps working; every var has a dark-first
+ * fallback so this file also works standalone.
+ */
+
+:root {
+  --sl-navy: #0a0f1e;
+  --sl-rose: #f43f5e;
+  --sl-amber: #f59e0b;
+  --sl-grad: linear-gradient(135deg, #f43f5e, #f59e0b);
+}
+
+/* ------------------------------------------------------------------ */
+/* Desktop top nav                                                     */
+/* ------------------------------------------------------------------ */
+
+.sl-router-nav {
+  position: sticky;
+  /* One sticky system with the brand header: the nav sits directly under
+     the 60px header, and slides to the top edge when the header hides
+     (see stocklensa-scroll-header.css). Never overlaps, never two bars. */
+  top: 60px;
+  z-index: 25;
+  background: var(--surface, #0f172a);
+  border-bottom: 1px solid var(--border2, #1e293b);
+}
+
+.sl-router-inner {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 5px 12px;
+  /* Desktop: the 8 primary links + More fit 1180px — no sideways scroll. */
+  overflow-x: visible;
+}
+
+.sl-router-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text, #e5e7eb);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sl-router-link:hover {
+  background: var(--sl-grad);
+  color: #fff;
+  border-color: transparent;
+}
+
+.sl-router-link.active {
+  background: var(--sl-grad);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(244, 63, 94, 0.35);
+}
+
+.sl-router-link:focus-visible {
+  outline: 2px solid var(--sl-amber);
+  outline-offset: 2px;
+}
+
+.sl-router-ic {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* "More" dropdown (desktop): the 7 secondary pages, one tap away.     */
+/* ------------------------------------------------------------------ */
+
+.sl-router-more-wrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.sl-router-more-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 210px;
+  background: var(--surface, #0f172a);
+  border: 1px solid var(--border2, #1e293b);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+  padding: 6px;
+  z-index: 60;
+}
+
+.sl-router-more-menu[hidden] {
+  display: none;
+}
+
+.sl-router-more-menu .sl-router-link {
+  display: flex;
+  width: 100%;
+  text-align: left;
+}
+
+/* ------------------------------------------------------------------ */
+/* Mobile bottom nav (<= 900px)                                        */
+/* ------------------------------------------------------------------ */
+
+.sl-router-bottom {
+  display: none;
+}
+
+.sl-router-more-sheet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border2, #1e293b);
+  background: var(--surface, #0f172a);
+}
+
+@media (max-width: 900px) {
+  /* Mobile: the bottom bar is the only nav — the top bar is hidden so
+     there is one sticky system, not two. */
+  .sl-router-nav {
+    display: none;
+  }
+
+  .sl-router-bottom {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    background: var(--surface, #0f172a);
+    border-top: 1px solid var(--border2, #1e293b);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .sl-router-bottom-inner {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 2px;
+    padding: 4px 6px;
+  }
+
+  .sl-router-bottom .sl-router-link {
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 2px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    justify-content: center;
+    min-height: 48px;
+  }
+
+  .sl-router-bottom .sl-router-ic {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Room for the fixed bottom bar so it never covers page content. */
+  body {
+    padding-bottom: 64px;
+  }
+}
+
+/* Light theme: keep the same brand gradient; only surfaces change. */
+html[data-theme="light"] .sl-router-nav,
+html[data-theme="light"] .sl-router-bottom,
+html[data-theme="light"] .sl-router-more-sheet,
+html[data-theme="light"] .sl-router-more-menu {
+  background: var(--surface, #ffffff);
+}
+
+html[data-theme="light"] .sl-router-link {
+  color: var(--text, #0f172a);
+}
+
+/* Reduced motion: no transitions anywhere in this module. */
+@media (prefers-reduced-motion: reduce) {
+  .sl-router-link,
+  .sl-router-nav,
+  .sl-router-bottom,
+  .sl-router-more-menu {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

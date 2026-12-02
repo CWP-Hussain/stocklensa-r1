@@ -1,0 +1,20 @@
+/* StockLensa v2.6.1 — direction-aware auto-hiding header */
+.top{
+  transition:transform .30s cubic-bezier(.22,1,.36,1);
+  will-change:transform;
+}
+html.sl-header-hidden .top{
+  transform:translate3d(0,-105%,0);
+  pointer-events:none;
+}
+/* The router nav sits under the 60px brand header; when the header hides
+   on scroll-down, the nav slides up to the top edge — one sticky system,
+   never two bars fighting. The nav itself is hidden below 900px, where
+   the mobile bottom bar takes over. */
+.sl-router-nav{
+  transition:top .28s cubic-bezier(.22,1,.36,1),background-color .2s ease,box-shadow .2s ease;
+}
+html.sl-header-hidden .sl-router-nav{top:0}
+@media(prefers-reduced-motion:reduce){
+  .top,.sl-router-nav{transition:none!important;will-change:auto}
+}

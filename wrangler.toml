@@ -1,0 +1,28 @@
+# StockLensa — Market Insights Worker (Phase 2)
+# Deploy with: npx wrangler deploy
+# Pehle deploy se pehle REPLACE_WITH_YOUR_D1_ID ki jagah apna asal
+# Database ID likhein (Cloudflare dashboard → Workers & Pages →
+# D1 → stocklensa-market database ke page par dikhta hai).
+#
+# NOTE: Custom domain insights-api.stocklensa.com is file mein
+# nahi lagta — wo Cloudflare dashboard se lagta hai (Worker →
+# Settings → Domains / Routes). Is file mein domain ki setting
+# hoti hi nahi.
+
+name = "stocklensa-market-insights"
+main = "market-insights-worker.js"
+compatibility_date = "2026-11-29"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "stocklensa-market"
+database_id = "REPLACE_WITH_YOUR_D1_ID"
+
+[vars]
+CONTRIBUTE_ENABLED = "true"
+POOL_CAP = "10000"
+DAILY_WRITE_CAP = "5000"
+
+[triggers]
+# Daily download baseline snapshot for 7-day / 30-day change tracking.
+crons = ["15 0 * * *"]

@@ -1,0 +1,59 @@
+# StockLensa blog — Decap CMS config
+# IMPORTANT: GitHub login needs the OAuth proxy Worker in decap-auth-worker.js.
+# 1. Create a GitHub OAuth App (see BLOG_SETUP_GUIDE_ROMAN_URDU.md).
+# 2. Deploy decap-auth-worker.js on Cloudflare Workers and set its secrets
+#    GITHUB_OAUTH_CLIENT_ID and GITHUB_OAUTH_CLIENT_SECRET.
+# 3. Replace YOUR_GITHUB_OAUTH_CLIENT_ID below with your real client ID,
+#    and replace https://stocklensa-decap-auth.YOUR-SUBDOMAIN.workers.dev
+#    with your real Worker URL. Do NOT put the client SECRET in this file.
+# The admin page will NOT log in until these two values are real.
+
+backend:
+  name: github
+  repo: CWP-Hussain/stocklensa
+  branch: main
+  site_url: https://stocklensa.com
+  auth_endpoint: auth
+  base_url: https://stocklensa-decap-auth.princehussain513.workers.dev
+  app_id: Ov23li1W1WeU4ONkujBm
+
+publish_mode: simple
+editorial_workflow: false
+site_url: https://stocklensa.com
+display_url: https://stocklensa.com
+logo_url: /favicon.ico
+media_folder: "content/blog/images"
+public_folder: "/content/blog/images"
+
+collections:
+  - name: "blog"
+    label: "Blog Posts"
+    folder: "content/blog"
+    create: true
+    slug: "{{slug}}"
+    extension: "md"
+    format: "frontmatter"
+    summary: "{{title}} ({{date}})"
+    fields:
+      - { label: "Title", name: "title", widget: "string", required: true, hint: "The article headline, 50-70 characters is best for Google." }
+      - { label: "Slug", name: "slug", widget: "string", required: true, hint: "URL part only, lowercase with dashes, e.g. adobe-stock-keyword-research-guide. Do not use spaces." }
+      - { label: "Publish Date", name: "date", widget: "datetime", required: true, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
+      - { label: "Description", name: "description", widget: "text", required: true, hint: "One or two sentences, max about 160 characters. This is the Google search snippet." }
+      - label: "Category"
+        name: "category"
+        widget: "string"
+        required: true
+        hint: "Post ki category — usually one of these: Keyword Research, Metadata & SEO, Niches & Trends, AI & Rejections, Earnings & Workflow. To add a NEW category, just type it here in your own words; it will be used as-is."
+      - { label: "Tags", name: "tags", widget: "list", required: false, hint: "One keyword per line — each keyword on its own line, e.g. adobe stock, then keyword research on the next line. These keywords tell Google what the post is about." }
+      - { label: "Cover Image", name: "cover_image", widget: "image", required: true, hint: "Har post ke liye aik cover image zaroori hai — ye Google search aur social share mein dikhti hai. Uploads to content/blog/images." }
+      - { label: "YouTube Video URL", name: "video_url", widget: "string", required: false, hint: "Apni YouTube video ka link yahan paste karein (watch, youtu.be ya embed link). Article ke top par video embed ho jaye ga. Khali chhor dein agar video nahi hai." }
+      - label: "Body Type"
+        name: "body_format"
+        widget: "select"
+        required: true
+        default: "Markdown"
+        options:
+          - "Markdown"
+          - "HTML"
+        hint: "Markdown — editor mein likhein ya Rich Text use karein. HTML — sirf tab jab poora article HTML mein paste kar rahe hain (jaise Roman se tayyar karwaya ho); headings aur formatting HTML se aayegi, preview mein bhi waisi hi dikhegi."
+      - { label: "Body", name: "body", widget: "markdown", required: true, hint: "The full article. Use headings, short paragraphs, lists and links to the tool." }

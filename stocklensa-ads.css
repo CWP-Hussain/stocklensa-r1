@@ -1,0 +1,125 @@
+/* ============================================================================
+ * StockLensa R1 — Ad placement styles (stocklensa-ads.css)
+ * Companion to stocklensa-ads.js. Provider OFF by default: while
+ * window.SL_ADS.enabled is false, no .sl-ad-slot is ever created, and any
+ * stray slot is display:none. Slots take up space ONLY once a creative has
+ * loaded (.sl-ad-loaded), so there is no layout shift and no empty box.
+ * Every active unit shows a visible "Ad" label. Sizes are capped for
+ * mobile and desktop; slots never overlap content or controls and never
+ * cover the search bar or results. No audio/video is ever created here.
+ * ========================================================================== */
+
+/* Base slot: hidden until a creative loads. */
+.sl-ad-slot {
+  display: none;
+  box-sizing: border-box;
+  margin: 16px auto;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border, #1e293b);
+  border-radius: 12px;
+  background: var(--surface, #0e1628);
+  text-align: center;
+}
+.sl-ad-slot.sl-ad-loaded {
+  display: block;
+  min-height: 60px;
+}
+
+/* In-feed banner: sits between result cards, full grid width. */
+.sl-ad-infeed {
+  grid-column: 1 / -1;
+  max-width: 728px;
+  width: 100%;
+}
+.sl-ad-infeed.sl-ad-loaded { min-height: 90px; }
+@media (max-width: 640px) {
+  .sl-ad-infeed.sl-ad-loaded { min-height: 60px; }
+}
+
+/* Bottom banner above the footer. */
+.sl-ad-bottom-slot.sl-ad-loaded { min-height: 90px; max-width: 970px; }
+@media (max-width: 640px) {
+  .sl-ad-bottom-slot.sl-ad-loaded { min-height: 60px; }
+}
+
+/* Native "Discover more" unit at the end of results. */
+.sl-ad-native {
+  max-width: 728px;
+  width: 100%;
+  padding: 12px;
+}
+.sl-ad-native.sl-ad-loaded { min-height: 120px; }
+.sl-ad-native-title {
+  font-weight: 700;
+  font-size: 15px;
+  margin: 4px 0 8px;
+  text-align: left;
+}
+
+/* "Ad" label — always visible on active units, clearly separate from content. */
+.sl-ad-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted, #94a3b8);
+  border: 1px solid var(--border, #1e293b);
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin: 6px 0 2px;
+}
+
+/* Ad creative container. */
+.sl-ad-body {
+  width: 100%;
+  min-height: 0;
+}
+.sl-ad-body iframe {
+  max-width: 100%;
+  border: 0;
+}
+
+/* Interstitial overlay — reuses the app's modal layering, sits below the
+   preview/concept modals (z-index 70 vs their 80+) and never covers the
+   search bar while a search is running (it only fires after a search). */
+.sl-ad-interstitial-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.75);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 70;
+  padding: 16px;
+}
+.sl-ad-interstitial-overlay.open { display: flex; }
+.sl-ad-interstitial {
+  position: relative;
+  background: var(--surface, #0e1628);
+  border: 1px solid var(--border, #1e293b);
+  border-radius: 16px;
+  max-width: 420px;
+  width: 100%;
+  min-height: 280px;
+  padding: 16px;
+  text-align: center;
+}
+.sl-ad-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border, #1e293b);
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .sl-ad-interstitial { max-width: 340px; min-height: 260px; }
+}

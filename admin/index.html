@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StockLensa Blog Admin</title>
+<meta name="description" content="StockLensa blog admin — write and publish blog posts with Decap CMS. Login uses GitHub.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{--bg:#0a0f1e;--surface:#111827;--surface2:#1a2233;--border:#232c3d;--text:#e6e9f0;--muted:#9aa3b2;--body:#cbd5e1;--accent:#f43f5e;--accent-hi:#fb7185;--amber:#f59e0b;--grad:linear-gradient(90deg,#f43f5e,#f59e0b)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;line-height:1.65}
+.wrap{max-width:860px;margin:0 auto;padding:8px 20px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:0;padding:8px 0}
+.admin-tag{font-size:13px;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:2px 10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-size:23px;font-weight:900;letter-spacing:-.02em;margin-right:auto}
+.brand em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#nc-root{min-height:60vh}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a class="brand" href="/">Stock<em>Lensa</em></a>
+<span class="admin-tag">Blog Admin</span>
+</header>
+</div>
+<div id="nc-root"></div>
+<!-- Decap CMS 3.8.0 — version pinned and verified (HTTP 200 on jsDelivr, 28 Nov 2026). -->
+<script src="https://cdn.jsdelivr.net/npm/decap-cms@3.8.0/dist/decap-cms.js"></script>
+<script>
+// StockLensa blog preview — renders the post the way the live blog does
+// (dark Midnight Tech card), instead of Decap's plain white preview.
+// Uses the documented Decap API: CMS.registerPreviewTemplate +
+// CMS.registerPreviewStyle, with the global createClass / h helpers.
+var BlogPostPreview = createClass({
+  render: function () {
+    var entry = this.props.entry;
+    var title = entry.getIn(['data', 'title']) || '';
+    var dateVal = entry.getIn(['data', 'date']);
+    var category = entry.getIn(['data', 'category']) || '';
+    var tags = entry.getIn(['data', 'tags']);
+    var cover = entry.getIn(['data', 'cover_image']);
+    var video = entry.getIn(['data', 'video_url']);
+    var body = entry.getIn(['data', 'body']) || '';
+    var coverSrc = cover ? this.props.getAsset(cover) : null;
+    var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    // Same meta line as the live post: "28 November 2026 • Category • 5 min read"
+    var meta = '';
+    if (dateVal) {
+      var y, m, d;
+      if (dateVal instanceof Date) { y = dateVal.getFullYear(); m = dateVal.getMonth(); d = dateVal.getDate(); }
+      else {
+        var parts = String(dateVal).slice(0, 10).split('-');
+        if (parts.length === 3) { y = +parts[0]; m = +parts[1] - 1; d = +parts[2]; }
+      }
+      if (y && months[m] && d) meta = d + ' ' + months[m] + ' ' + y;
+    }
+    var words = String(body).replace(/<[^>]*>/g, ' ').replace(/[#>*`\[\]()\-]/g, ' ').split(/\s+/).filter(Boolean).length;
+    var minutes = Math.max(1, Math.ceil(words / 200));
+    if (category) meta = meta ? meta + ' \u2022 ' + category : category;
+    meta = meta ? meta + ' \u2022 ' + minutes + ' min read' : minutes + ' min read';
+    var tagList = [];
+    if (tags && typeof tags.forEach === 'function') {
+      tags.forEach(function (t) { tagList.push(String(t)); });
+    }
+    var isEmpty = !title && !String(body).trim();
+    return h('div', { className: 'sl-post-preview' },
+      h('p', { className: 'sl-back' }, '\u2190 Back to Blog'),
+      isEmpty
+        ? h('p', { className: 'sl-empty' }, 'Preview yahan nazar aaye ga — pehle Title aur Body bharein.')
+        : h('div', {},
+            h('h1', {}, title),
+            h('p', { className: 'sl-meta' }, meta),
+            video ? h('p', { className: 'sl-video-note' }, '\u25B6 Video: ' + video) : null,
+            coverSrc ? h('p', {}, h('img', { src: coverSrc.toString(), alt: title })) : null,
+            h('div', { className: 'sl-body' }, this.props.widgetFor('body')),
+            tagList.length ? h('p', { className: 'sl-tags' }, 'Tags: ' + tagList.join(', ')) : null,
+            h('p', {}, h('span', { className: 'sl-cta' }, 'Try the free StockLensa tool \u2192'))
+          )
+    );
+  }
+});
+CMS.registerPreviewTemplate('blog', BlogPostPreview);
+CMS.registerPreviewStyle('/admin/preview.css');
+</script>
+</body>
+</html>

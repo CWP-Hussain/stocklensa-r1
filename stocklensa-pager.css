@@ -1,0 +1,151 @@
+/* StockLensa R1 — Pager styles (stocklensa-pager.css)
+ * NEW file for the R1 rebuild. Midnight Tech brand: Navy #0A0F1E,
+ * Rose #F43F5E, Amber #F59E0B, gradient Rose -> Amber on the CURRENT page
+ * button only (PRD section 5). Uses the site's own CSS variables with
+ * dark-first fallbacks so the theme toggle keeps working.
+ */
+
+.sl-pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 16px;
+  padding: 10px 4px 2px;
+  font-size: 13.5px;
+}
+
+.sl-pager-pages {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
+
+.sl-pager-nav,
+.sl-pager-num,
+.sl-pager-jump {
+  font: inherit;
+  font-weight: 700;
+  color: var(--text, #e5e7eb);
+  background: var(--surface, #111827);
+  border: 1px solid var(--border2, #1e293b);
+  border-radius: 10px;
+  padding: 8px 12px;
+  min-height: 38px;
+  cursor: pointer;
+}
+
+.sl-pager-num {
+  min-width: 38px;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.sl-pager-nav:hover:not(:disabled),
+.sl-pager-num:hover:not(.active),
+.sl-pager-jump:hover {
+  background: linear-gradient(135deg, #f43f5e, #f59e0b);
+  border-color: transparent;
+  color: #fff;
+}
+
+.sl-pager-num.active {
+  background: linear-gradient(135deg, #f43f5e, #f59e0b);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(244, 63, 94, 0.35);
+  cursor: default;
+}
+
+.sl-pager-nav:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sl-pager-gap {
+  color: var(--muted, #94a3b8);
+  padding: 0 2px;
+  user-select: none;
+}
+
+.sl-pager-goto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted, #94a3b8);
+  font-weight: 700;
+}
+
+.sl-pager-goto-label {
+  white-space: nowrap;
+}
+
+.sl-pager-goto-input {
+  width: 72px;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text, #e5e7eb);
+  background: var(--surface, #111827);
+  border: 1px solid var(--border2, #1e293b);
+  border-radius: 10px;
+  padding: 8px 6px;
+  min-height: 38px;
+}
+
+/* Hide the number-input spinners: the Jump button / Enter does the job. */
+.sl-pager-goto-input::-webkit-outer-spin-button,
+.sl-pager-goto-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.sl-pager-goto-input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.sl-pager-count {
+  color: var(--muted, #94a3b8);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sl-pager-nav:focus-visible,
+.sl-pager-num:focus-visible,
+.sl-pager-jump:focus-visible,
+.sl-pager-goto-input:focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+html[data-theme="light"] .sl-pager-nav,
+html[data-theme="light"] .sl-pager-num,
+html[data-theme="light"] .sl-pager-jump,
+html[data-theme="light"] .sl-pager-goto-input {
+  background: var(--surface, #ffffff);
+  color: var(--text, #0f172a);
+}
+
+@media (max-width: 600px) {
+  .sl-pager {
+    gap: 8px;
+  }
+
+  .sl-pager-count {
+    flex-basis: 100%;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-pager-nav,
+  .sl-pager-num,
+  .sl-pager-jump,
+  .sl-pager-goto-input {
+    transition: none !important;
+  }
+}

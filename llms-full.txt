@@ -1,0 +1,52 @@
+# StockLensa
+
+> StockLensa is a free research tool for Adobe Stock contributors. It shows what actually sells — download counts, demand and competition — so contributors can research before they create, instead of uploading and hoping.
+
+## What it is
+
+- A free Adobe Stock research tool for microstock contributors, made by a contributor, for contributors.
+- Free to use: no sign-up, no login, no subscription, no card.
+- Each user adds their own free Apify key (and a Gemini key for AI features). Keys are stored only in the user's own browser and are never stored or logged on StockLensa's servers.
+- The tool is available in English, Roman Urdu and Bangla.
+
+## What it does
+
+- Keyword research: search any keyword and see download counts, downloads per month and a performance score for each asset.
+- Contributor research: track any public contributor portfolio and compare assets.
+- Asset lookup: look up assets by ID.
+- Market Insights: a shared community pool of public asset metadata. Opt-in only, OFF by default. The pool holds only opted-in public asset data — no keys, no search history, no email, no IP address.
+- Lensa Creative Studio: turns a top-selling asset into an original concept for the same buyer and use, plus a production prompt. Concepts must be made genuinely different before submitting; the tool never guarantees acceptance.
+- Metadata Checker: checks a title and keyword list before submitting.
+- Saved results and watchlists, with exports in CSV, JSON and TXT.
+
+## Limits, stated honestly
+
+- Download counts are research estimates from Adobe Stock's public catalog, collected by a third party. They are snapshots of past data, not Adobe's official sales report and not live sales figures.
+- Past downloads do not guarantee future sales. Nothing on the site is a promise of income or financial advice.
+- Search by Image finds assets by keywords, not by matching pixels.
+- The free version may show ads in the future. Right now, no ads are shown.
+
+## Data and privacy
+
+- No accounts, no login. API keys stay in the user's own browser; keys and queries go through the StockLensa proxy over HTTPS and are never stored or logged.
+- Anonymous usage statistics (Google Analytics) help see which pages are used. No advertising profiles are built.
+- Feedback sent through the tool is stored so it can be read, and is shown publicly.
+- Thumbnails load from Adobe's content servers.
+- Full details: [Privacy Policy](https://stocklensa.com/privacy/) and [Terms of Use](https://stocklensa.com/terms/).
+
+## Pages
+
+- [StockLensa](https://stocklensa.com/): the tool
+- [About](https://stocklensa.com/about/)
+- [Why StockLensa](https://stocklensa.com/why-stocklensa/)
+- [Contact](https://stocklensa.com/contact/)
+- [Privacy Policy](https://stocklensa.com/privacy/)
+- [Terms of Use](https://stocklensa.com/terms/)
+- [Disclaimer](https://stocklensa.com/disclaimer/)
+- [Blog](https://stocklensa.com/blog/)
+- [Blog: How to check Adobe Stock downloads for any keyword](https://stocklensa.com/blog/how-to-check-adobe-stock-downloads-for-any-keyword/)
+- [Sitemap](https://stocklensa.com/sitemap/)
+
+## Contact
+
+- See the [Contact page](https://stocklensa.com/contact/) for the current contact methods.

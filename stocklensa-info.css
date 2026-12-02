@@ -1,0 +1,140 @@
+/* StockLensa R1 — Unified info (i) icon styles (stocklensa-info.css)
+ * NEW file for the R1 rebuild. Midnight Tech brand: Navy #0A0F1E,
+ * Rose #F43F5E, Amber #F59E0B. Uses the site's own CSS variables with
+ * dark-first fallbacks so the theme toggle keeps working.
+ *
+ * The old systems (.sl-info in stocklensa-enhancements.css and
+ * .engine-info-btn in index.html) are NOT touched here; this stylesheet
+ * only styles the new .sl-info-* classes.
+ */
+
+.sl-info-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+
+/* Hit target 28x28px — above the 24x24px minimum (PRD FR-UX-1).
+   The old systems used 18x18px / 19x19px. */
+.sl-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border2, #334155);
+  background: var(--surface, #111827);
+  color: var(--muted, #94a3b8);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.sl-info-btn:hover,
+.sl-info-btn[aria-expanded="true"] {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(135deg, #f43f5e, #f59e0b);
+}
+
+.sl-info-btn:focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+.sl-info-svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.sl-info-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  min-width: 240px;
+  max-width: 320px;
+  padding: 12px 36px 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border2, #1e293b);
+  background: var(--surface, #111827);
+  color: var(--text, #e5e7eb);
+  box-shadow: 0 12px 32px rgba(2, 6, 23, 0.55);
+  font-size: 13.5px;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.sl-info-panel[hidden] {
+  display: none;
+}
+
+.sl-info-text {
+  margin: 0;
+}
+
+/* Close button is always present (PRD FR-UX-1). */
+.sl-info-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted, #94a3b8);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sl-info-close:hover {
+  color: #fff;
+  background: linear-gradient(135deg, #f43f5e, #f59e0b);
+}
+
+.sl-info-close:focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+/* Small screens: panel becomes a bottom sheet above the mobile nav
+   so it never overflows the right edge or hides behind content. */
+@media (max-width: 600px) {
+  .sl-info-panel {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 76px;
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+html[data-theme="light"] .sl-info-btn,
+html[data-theme="light"] .sl-info-panel {
+  background: var(--surface, #ffffff);
+  color: var(--text, #0f172a);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-info-btn,
+  .sl-info-close,
+  .sl-info-panel {
+    transition: none !important;
+  }
+}
