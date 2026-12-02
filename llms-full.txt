@@ -14,7 +14,7 @@
 - Keyword research: search any keyword and see download counts, downloads per month and a performance score for each asset.
 - Contributor research: track any public contributor portfolio and compare assets.
 - Asset lookup: look up assets by ID.
-- Market Insights: a shared community pool of public asset metadata. Opt-in only, OFF by default. The pool holds only opted-in public asset data — no keys, no search history, no email, no IP address.
+- Market Insights: a shared community pool of public asset metadata. Sharing is ON by default — every asset with downloads above 0 is shared, highest downloads first (no 20 cap); 0-download and unknown-download assets are never shared. The pool holds only shared public asset data — no keys, no search history, no email, no IP address.
 - Lensa Creative Studio: turns a top-selling asset into an original concept for the same buyer and use, plus a production prompt. Concepts must be made genuinely different before submitting; the tool never guarantees acceptance.
 - Metadata Checker: checks a title and keyword list before submitting.
 - Saved results and watchlists, with exports in CSV, JSON and TXT.

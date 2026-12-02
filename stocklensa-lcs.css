@@ -6,6 +6,42 @@
    Vanilla CSS, no framework, no external dependencies.
    ========================================================================== */
 
+/* The --lcs-* variables must resolve EVERYWHERE Studio UI appears, not
+   only inside .sl-lcs: the bulk bar and the card checkboxes are injected
+   into the results / Library / contributor lists, which are NOT descendants
+   of .sl-lcs. Before this, var(--lcs-rose)/var(--lcs-amber) were undefined
+   there, so the primary bulk button's gradient was dropped as invalid and
+   its white text vanished on the white Light-theme bar (visible in Dark
+   only because the page behind it is dark). Defining the variables on
+   :root (dark defaults) and html.light (light values) fixes every
+   out-of-panel use at once: bulk bar, checkboxes, toast, progress text. */
+:root {
+  --lcs-navy: #0a0f1e;
+  --lcs-navy-2: #111a30;
+  --lcs-rose: #f43f5e;
+  --lcs-amber: #f59e0b;
+  --lcs-ink: #e8ecf4;
+  --lcs-muted: #94a3b8;
+  --lcs-line: #24304d;
+  --lcs-card: #101828;
+  --lcs-card-2: #16213a;
+  --lcs-ok: #22c55e;
+  --lcs-warn: #f59e0b;
+}
+html.light {
+  --lcs-navy: #ffffff;
+  --lcs-navy-2: #f4f7fb;
+  --lcs-rose: #f43f5e;
+  --lcs-amber: #b45309;
+  --lcs-ink: #0f1b30;
+  --lcs-muted: #5b6b84;
+  --lcs-line: #dbe3ef;
+  --lcs-card: #ffffff;
+  --lcs-card-2: #f4f7fb;
+  --lcs-ok: #059669;
+  --lcs-warn: #b45309;
+}
+
 .sl-lcs-host { display: block; }
 
 .sl-lcs {
@@ -141,6 +177,7 @@
 .sl-lcs-btn.primary {
   border-color: transparent;
   color: #fff;
+  background: linear-gradient(135deg, #f43f5e, #f59e0b);
   background: linear-gradient(135deg, var(--lcs-rose), var(--lcs-amber));
 }
 .sl-lcs-btn.small { padding: 5px 10px; font-size: 13px; }
