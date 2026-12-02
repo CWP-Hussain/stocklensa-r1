@@ -25,16 +25,32 @@
   background: var(--lcs-navy);
   border: 1px solid var(--lcs-line);
   border-radius: var(--lcs-radius);
-  padding: 20px;
-  font-size: 15px;
-  line-height: 1.55;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.5;
   box-sizing: border-box;
+  min-width: 0;
 }
 .sl-lcs *, .sl-lcs *::before, .sl-lcs *::after { box-sizing: border-box; }
 
-.sl-lcs-head h2 { margin: 0 0 4px; font-size: 22px; letter-spacing: .2px; }
+/* ONE window: header row (title left, language right), stepper, then a
+   single bordered window holding the current step's options. */
+.sl-lcs-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.sl-lcs-head-text { flex: 1 1 220px; min-width: 0; }
+.sl-lcs-head h2 { margin: 0 0 2px; font-size: 19px; letter-spacing: .2px; }
 .sl-lcs-muted { color: var(--lcs-muted); margin: 4px 0; }
-.sl-lcs-lang { display: flex; gap: 8px; margin: 10px 0 4px; flex-wrap: wrap; }
+.sl-lcs-lang { display: flex; gap: 6px; margin: 2px 0 0; flex: 0 0 auto; flex-wrap: wrap; }
+
+/* The step body IS the single settings window — every step's options
+   live inside this one bordered panel, never scattered. */
+.sl-lcs-body {
+  border: 1px solid var(--lcs-line);
+  border-radius: 12px;
+  background: var(--lcs-card);
+  padding: 12px;
+  margin-top: 10px;
+  min-width: 0;
+}
 
 /* Stepper */
 .sl-lcs-steps {
@@ -42,7 +58,7 @@
   display: flex;
   gap: 6px;
   padding: 0;
-  margin: 16px 0;
+  margin: 10px 0 0;
   overflow-x: auto;
   scrollbar-width: thin;
 }
@@ -57,6 +73,13 @@
   background: var(--lcs-card);
   color: var(--lcs-muted);
   font-size: 12px;
+}
+/* Desktop: all 10 steps fit in ONE row, no horizontal scrollbar.
+   Equal widths, labels wrap to 2 lines instead of overflowing. */
+@media (min-width: 641px) {
+  .sl-lcs-steps { overflow-x: visible; }
+  .sl-lcs-steps li { flex: 1 1 0; min-width: 0; font-size: 11px; line-height: 1.25; padding: 6px 3px; }
+  .sl-lcs-steps li .sl-lcs-step-n { width: 20px; height: 20px; font-size: 11px; margin-right: 3px; }
 }
 .sl-lcs-steps li .sl-lcs-step-n {
   display: inline-flex;
@@ -78,13 +101,13 @@
 .sl-lcs-steps li.active .sl-lcs-step-n { background: rgba(255,255,255,.22); border-color: rgba(255,255,255,.5); color: #fff; }
 
 /* Body, headings, choices */
-.sl-lcs-body h3 { margin: 6px 0 12px; font-size: 18px; }
+.sl-lcs-body h3 { margin: 2px 0 8px; font-size: 17px; }
 .sl-lcs-body h4 { margin: 0 0 6px; font-size: 15px; }
-.sl-lcs-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 10px 0; }
+.sl-lcs-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin: 8px 0; }
 .sl-lcs-choice {
   display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
   text-align: left;
-  padding: 14px;
+  padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid var(--lcs-line);
   background: var(--lcs-card);
@@ -137,16 +160,16 @@
   border-color: transparent;
   background: linear-gradient(135deg, var(--lcs-rose), var(--lcs-amber));
 }
-.sl-lcs-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
-.sl-lcs-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--lcs-line); }
+.sl-lcs-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+.sl-lcs-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--lcs-line); }
 
 /* Forms */
-.sl-lcs-panel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin: 10px 0; }
-.sl-lcs-field { display: flex; flex-direction: column; gap: 5px; }
+.sl-lcs-panel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin: 8px 0; }
+.sl-lcs-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .sl-lcs-flabel { font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 5px; }
 .sl-lcs-input, .sl-lcs-textarea {
   width: 100%;
-  padding: 9px 11px;
+  padding: 8px 10px;
   border-radius: 9px;
   border: 1px solid var(--lcs-line);
   background: var(--lcs-navy-2);
@@ -164,7 +187,8 @@
   border: 1px solid rgba(245,158,11,.4);
   border-radius: 8px; padding: 4px 8px;
 }
-.sl-lcs-details { border: 1px solid var(--lcs-line); border-radius: 10px; padding: 10px 12px; margin: 12px 0; background: var(--lcs-card); }
+/* Advanced controls live INSIDE the same window (no separate box). */
+.sl-lcs-details { border: none; border-radius: 0; padding: 0; margin: 8px 0; background: transparent; }
 .sl-lcs-details summary { cursor: pointer; font-weight: 600; color: var(--lcs-ink); }
 .sl-lcs-note {
   background: rgba(245,158,11,.1);
@@ -208,22 +232,25 @@
 
 /* Reference asset */
 .sl-lcs-asset {
-  display: flex; gap: 12px; align-items: center;
+  display: flex; gap: 10px; align-items: center;
   border: 1px solid var(--lcs-line);
   border-radius: 12px;
-  padding: 10px;
+  padding: 8px;
   background: var(--lcs-card);
-  margin-top: 12px;
+  margin-top: 8px;
+  min-width: 0;
 }
-.sl-lcs-thumb { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; }
+.sl-lcs-asset > div { min-width: 0; overflow-wrap: anywhere; }
+.sl-lcs-thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; }
 
 /* Concept cards + checklists */
-.sl-lcs-concepts { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.sl-lcs-concepts { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
 .sl-lcs-concept {
   border: 1px solid var(--lcs-line);
   border-radius: 12px;
   background: var(--lcs-card);
-  padding: 14px;
+  padding: 12px;
+  min-width: 0;
 }
 .sl-lcs-concept.selected {
   border-color: transparent;
@@ -307,3 +334,33 @@
 @media (prefers-reduced-motion: reduce) {
   .sl-lcs-toast { transition: none; }
 }
+
+/* ============================================================================
+   Light theme — mirrors the site's html.light palette (white surface,
+   dark ink, light borders). The Studio was dark-only before this fix:
+   in Light mode the whole panel, cards and the error box stayed dark.
+   ========================================================================== */
+html.light .sl-lcs {
+  --lcs-navy: #ffffff;
+  --lcs-navy-2: #f4f7fb;
+  --lcs-rose: #f43f5e;
+  --lcs-amber: #b45309;
+  --lcs-ink: #0f1b30;
+  --lcs-muted: #5b6b84;
+  --lcs-line: #dbe3ef;
+  --lcs-card: #ffffff;
+  --lcs-card-2: #f4f7fb;
+  --lcs-ok: #059669;
+  --lcs-warn: #b45309;
+  box-shadow: 0 10px 30px rgba(30,50,90,.08);
+}
+html.light .sl-lcs-error { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+html.light .sl-lcs-note { background: #fef3c7; border-color: #fde68a; color: #0f1b30; }
+html.light .sl-lcs-warn { background: #fef3c7; border-color: #fde68a; color: #0f1b30; }
+html.light .sl-lcs-rec { background: #fef3c7; border-color: #fde68a; color: #b45309; }
+html.light .sl-lcs-input, html.light .sl-lcs-textarea { background: #f4f7fb; color: #0f1b30; }
+html.light .sl-lcs-steps li.done .sl-lcs-step-n { color: #fff; }
+html.light .sl-lcs-choice.on { background: linear-gradient(135deg, rgba(244,63,94,.08), rgba(245,158,11,.10)), #fff1f3; }
+html.light .sl-lcs-bulkbar { background: #ffffff; box-shadow: 0 8px 28px rgba(30,50,90,.12); }
+html.light .sl-lcs-toast { background: #ffffff; color: #0f1b30; }
+html.light .sl-lcs-select-box { background: rgba(255,255,255,.92); border-color: #0f1b30; }

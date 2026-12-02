@@ -232,7 +232,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(244,63,94,.40);bo
 /* Results */
 .res-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin:22px 0 14px}
 .res-head h2{margin:0;font-size:21px;letter-spacing:-.02em}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .rcard{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow-sm);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
 .rcard:hover{border-color:var(--accent-border);box-shadow:var(--shadow);transform:translateY(-2px)}
 .rthumb{position:relative;aspect-ratio:16/9;background:var(--surface3)}
@@ -240,7 +240,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(244,63,94,.40);bo
 .rthumb img{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
 .aibadge{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;background:rgba(10,16,32,.85);border:1px solid var(--amber-border);color:var(--amber);font-size:11px;font-weight:800;letter-spacing:.04em;z-index:2}
 .aibadge .ic{width:12px;height:12px;vertical-align:0;margin:0}
-.rbody{padding:14px 15px 15px;display:flex;flex-direction:column;flex:1}
+.rbody{padding:11px 12px 12px;display:flex;flex-direction:column;flex:1}
 .rtitle{font-weight:700;line-height:1.4;font-size:14.5px;min-height:2.8em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .statboxes{display:flex;gap:10px;margin-top:12px}
 .sbox{flex:1;border-radius:12px;padding:10px 12px;color:#fff;min-width:0}
@@ -2187,12 +2187,14 @@ var GEMINI_SYS='You are a stock-content concept designer for Adobe Stock contrib
 function fetchThumbB64(url){
   return new Promise(function(resolve){
     if(!url)return resolve(null);
-    var done=false;function fin(v){if(!done){done=true;resolve(v)}}
-    setTimeout(function(){fin(null)},7000);
-    try{fetch(url,{mode:'cors'}).then(function(r){return r.ok?r.blob():null}).then(function(b){
-      if(!b||b.size>1500000)return fin(null);
-      var fr=new FileReader();fr.onload=function(){fin({mime:b.type||'image/jpeg',data:String(fr.result).split(',')[1]})};fr.onerror=function(){fin(null)};fr.readAsDataURL(b);
-    }).catch(function(){fin(null)})}catch(e){fin(null)}
+    function toB64(blob,cb){if(!blob||blob.size>1500000)return cb(null);var fr=new FileReader();fr.onload=function(){cb({mime:blob.type||'image/jpeg',data:String(fr.result).split(',')[1]})};fr.onerror=function(){cb(null)};fr.readAsDataURL(blob)}
+    function attempt(u,cb){var done=false;var t=setTimeout(function(){if(!done){done=true;cb(null)}},7000);try{fetch(u,{mode:'cors'}).then(function(r){return r.ok?r.blob():null}).then(function(b){if(done)return;done=true;clearTimeout(t);toB64(b,cb)}).catch(function(){if(done)return;done=true;clearTimeout(t);cb(null)})}catch(e){if(done)return;done=true;clearTimeout(t);cb(null)}}
+    attempt(url,function(v){
+      if(v)return resolve(v);
+      var base='';try{base=(typeof MI_API!=='undefined'&&MI_API)?MI_API:''}catch(e){base=''}
+      if(!base)return resolve(null);
+      attempt(base+'/v1/thumb?url='+encodeURIComponent(url),function(v2){resolve(v2)});
+    });
   });
 }
 function parseConceptJson(txt){try{var a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a>-1&&b>a)return JSON.parse(txt.slice(a,b+1))}catch(e){}return null}

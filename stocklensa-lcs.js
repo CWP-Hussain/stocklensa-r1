@@ -754,22 +754,39 @@
   /* Thumbnail fetch — reuse window.fetchThumbB64 (7s timeout, CORS,
      1.5 MB cap, returns {mime, data} or null). Reimplemented faithfully
      below ONLY when the global does not exist. One retry is done by the
-     caller (getThumbStrict); a second failure is a hard stop. */
+     caller (getThumbStrict); a second failure is a hard stop.
+     Direct fetch first; on failure fall back to the StockLensa thumbnail
+     proxy (GET /v1/thumb on the Market Insights Worker, *.ftcdn.net only,
+     same 1.5 MB cap) — the Worker fetches server-side, so a blocked or
+     slow direct connection no longer blocks concept generation. */
+  function thumbProxyBase() {
+    try { return (typeof MI_API !== 'undefined' && MI_API) ? MI_API : ''; } catch (e) { return ''; }
+  }
   function fetchThumbB64Local(url) {
     return new Promise(function (resolve) {
       if (!url) return resolve(null);
-      var done = false;
-      function fin(v) { if (!done) { done = true; resolve(v); } }
-      setTimeout(function () { fin(null); }, 7000);
-      try {
-        fetch(url, { mode: 'cors' }).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) {
-          if (!b || b.size > 1500000) return fin(null);
-          var fr = new FileReader();
-          fr.onload = function () { fin({ mime: b.type || 'image/jpeg', data: String(fr.result).split(',')[1] }); };
-          fr.onerror = function () { fin(null); };
-          fr.readAsDataURL(b);
-        }).catch(function () { fin(null); });
-      } catch (e) { fin(null); }
+      function toB64(blob, cb) {
+        if (!blob || blob.size > 1500000) return cb(null);
+        var fr = new FileReader();
+        fr.onload = function () { cb({ mime: blob.type || 'image/jpeg', data: String(fr.result).split(',')[1] }); };
+        fr.onerror = function () { cb(null); };
+        fr.readAsDataURL(blob);
+      }
+      function attempt(u, cb) {
+        var done = false;
+        var t = setTimeout(function () { if (!done) { done = true; cb(null); } }, 7000);
+        try {
+          fetch(u, { mode: 'cors' }).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) {
+            if (done) return; done = true; clearTimeout(t); toB64(b, cb);
+          }).catch(function () { if (done) return; done = true; clearTimeout(t); cb(null); });
+        } catch (e) { if (done) return; done = true; clearTimeout(t); cb(null); }
+      }
+      attempt(url, function (v) {
+        if (v) return resolve(v);
+        var base = thumbProxyBase();
+        if (!base) return resolve(null);
+        attempt(base + '/v1/thumb?url=' + encodeURIComponent(url), function (v2) { resolve(v2); });
+      });
     });
   }
   function fetchThumb(url) {
@@ -1488,7 +1505,7 @@
     var err = S.error ? '<p class="sl-lcs-error" role="alert">' + escHtml(S.error) + '</p>' : '';
     var notice = S.notice ? '<p class="sl-lcs-note" role="status">' + escHtml(S.notice) + '</p>' : '';
     mountEl.innerHTML = '<div class="sl-lcs">' +
-      '<header class="sl-lcs-head"><h2>' + escHtml(t('app_title')) + '</h2><p class="sl-lcs-muted">' + escHtml(t('app_sub')) + '</p>' +
+      '<header class="sl-lcs-head"><div class="sl-lcs-head-text"><h2>' + escHtml(t('app_title')) + '</h2><p class="sl-lcs-muted">' + escHtml(t('app_sub')) + '</p></div>' +
       '<div class="sl-lcs-lang" role="group" aria-label="Language">' + ['en', 'roman', 'bn'].map(function (l) { return '<button type="button" class="sl-lcs-chip' + (getLang() === l ? ' on' : '') + '" data-action="set-lang" data-value="' + l + '">' + (l === 'en' ? 'English' : l === 'roman' ? 'Roman Urdu' : 'বাংলা') + '</button>'; }).join('') + '</div></header>' +
       stepper + err + notice + '<section class="sl-lcs-body">' + body + '</section>' + nav +
       '<footer class="sl-lcs-foot"><p class="sl-lcs-muted">' + escHtml(t('app_note_no_guarantee')) + '</p><div class="sl-lcs-toast" aria-live="polite"></div></footer>' +

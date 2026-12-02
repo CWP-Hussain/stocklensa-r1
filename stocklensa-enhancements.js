@@ -456,10 +456,10 @@
   if(typeof oldCard==='function')window.miCardHtml=function(f){let h=oldCard(f);const pos=h.lastIndexOf('</div></article>');if(pos<0)return h;const actions='<div class="sl-copy-actions"><button type="button" class="ghost-btn" data-sl-copy="title" data-asset-id="'+escapeHtml(f.asset_id)+'">'+escapeHtml(tr('copyTitle'))+'</button><button type="button" class="ghost-btn" data-sl-copy="keywords" data-asset-id="'+escapeHtml(f.asset_id)+'">'+escapeHtml(tr('copyKeywords'))+'</button><button type="button" class="ghost-btn" data-sl-copy="both" data-asset-id="'+escapeHtml(f.asset_id)+'">'+escapeHtml(tr('copyBoth'))+'</button></div>';return h.slice(0,pos)+actions+h.slice(pos);};
 
 
-  // Contextual explanations on core asset metrics and badges; language is resolved at render time.
-  const originalCardHtmlFor=window.cardHtmlFor;
-  if(typeof originalCardHtmlFor==='function')window.cardHtmlFor=function(r,ix){let h=originalCardHtmlFor(r,ix);h=h.replace('<span>'+escapeHtml(tSafe('card_permonth'))+'</span>','<span>'+escapeHtml(tSafe('card_permonth'))+help('infoMonthly')+'</span>');h=h.replace('<span>'+escapeHtml(tSafe('card_perf'))+'</span>','<span>'+escapeHtml(tSafe('card_perf'))+help('infoPerformance')+'</span>');h=h.replace('>'+escapeHtml(tSafe('badge_rising'))+'</span>','>'+escapeHtml(tSafe('badge_rising'))+help('infoHighAverage')+'</span>');h=h.replace('>'+escapeHtml(tSafe('badge_fresh'))+'</span>','>'+escapeHtml(tSafe('badge_fresh'))+help('infoFresh')+'</span>');return h;};
-  function tSafe(k){try{return typeof t==='function'?t(k):k}catch(e){return k}}
+  // Per-card info buttons REMOVED (Studio UX fix, 2026-12-02): the old
+  // wrapper injected up to 4 (i) buttons on EVERY result card. Info icons
+  // stay only on section headers, filters and settings (one per group).
+
 
   // Search coverage: requested cap vs records actually returned, unique IDs and deduped records.
   const oldCollect=window.collectPublic;

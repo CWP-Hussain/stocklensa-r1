@@ -14,6 +14,8 @@
  *   GET  /v1/selling-now/:slug — one list's files (max 100)
  *   POST /v1/contribute — anonymous-token top-20 file upload
  *   GET  /v1/health     — Worker + D1 liveness check
+ *   GET  /v1/thumb?url= — thumbnail proxy, *.ftcdn.net only, 1.5 MB cap
+ *                          (Studio fallback when the direct browser fetch fails)
  *
  * Phase 1 endpoints (1, 2, 7, 8) are unchanged in behaviour, except
  * /v1/library gains a `demand=` filter (see handleLibrary).
@@ -70,6 +72,16 @@ const CONTRIBUTORS_PER_PAGE = 100; // R1 FR-NAV-1: 100 per page everywhere
 const CONTRIBUTOR_FILES_PER_PAGE = 100;
 const SELLING_NOW_LIMIT = 100;
 const SELLING_NOW_CACHE_SECONDS = 900; // 15 min
+
+// Thumbnail proxy (Studio fix pass, 2026-12-02): the Studio must see the
+// reference image to build a concept, and a direct browser fetch of an
+// Adobe thumbnail can fail (slow/blocked network, non-CORS host). The
+// frontend tries the direct fetch first and only falls back to this
+// endpoint. Allowlist is *.ftcdn.net ONLY; nothing is stored or logged
+// (the requested URL is never written anywhere), no API keys pass
+// through it, and the 1.5 MB cap matches the frontend cap.
+const THUMB_MAX_BYTES = 1500000;
+const THUMB_TIMEOUT_MS = 10000;
 
 // Estimated Earnings — Adobe's PUBLISHED standard royalty rates, verified
 // 2026-11-29 from contributor.stock.adobe.com/royalties (Adobe's own table).
@@ -1158,10 +1170,74 @@ async function handleContribute(request, env) {
 }
 
 // ------------------------------------------------------------------
+// Thumbnail proxy — GET /v1/thumb?url=<https ftcdn URL>
+// Fetches one Adobe thumbnail server-side and streams it back so the
+// Studio can use it as a reference image when the direct browser fetch
+// fails. Allowlist *.ftcdn.net ONLY; 1.5 MB cap; no storage, no logging.
+// ------------------------------------------------------------------
+async function handleThumb(request) {
+  const src = new URL(request.url).searchParams.get("url") || "";
+  let target;
+  try {
+    target = new URL(src);
+  } catch (e) {
+    return jsonResponse(request, 400, { error: "bad_url" });
+  }
+  if (
+    target.protocol !== "https:" ||
+    !(target.hostname === "ftcdn.net" || target.hostname.endsWith(".ftcdn.net"))
+  ) {
+    return jsonResponse(request, 400, { error: "host_not_allowed" });
+  }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), THUMB_TIMEOUT_MS);
+  try {
+    const resp = await fetch(target.toString(), {
+      signal: ctrl.signal,
+      headers: { Accept: "image/*" },
+    });
+    if (!resp.ok) return jsonResponse(request, 502, { error: "thumb_fetch_failed" });
+    const ct = resp.headers.get("Content-Type") || "";
+    if (!ct.startsWith("image/")) return jsonResponse(request, 415, { error: "not_an_image" });
+    const declared = Number(resp.headers.get("Content-Length") || "0");
+    if (declared > THUMB_MAX_BYTES) return jsonResponse(request, 413, { error: "thumb_too_large" });
+    // Stream with a running cap so a lying Content-Length cannot overflow.
+    const reader = resp.body.getReader();
+    const chunks = [];
+    let total = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > THUMB_MAX_BYTES) {
+        try { await reader.cancel(); } catch (e) {}
+        return jsonResponse(request, 413, { error: "thumb_too_large" });
+      }
+      chunks.push(value);
+    }
+    const buf = new Uint8Array(total);
+    let off = 0;
+    for (const c of chunks) { buf.set(c, off); off += c.byteLength; }
+    return new Response(buf, {
+      status: 200,
+      headers: {
+        "Content-Type": ct,
+        "Cache-Control": "public, max-age=86400",
+        ...corsHeaders(request.headers.get("Origin")),
+      },
+    });
+  } catch (e) {
+    return jsonResponse(request, 502, { error: "thumb_fetch_failed" });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// ------------------------------------------------------------------
 // Router — Phase 1 (4) + Phase 2 (4) + Phase 3 (4) = 12 endpoints.
 // ------------------------------------------------------------------
 
-const KNOWN_PATHS = ["/v1/library", "/v1/stats", "/v1/contributors", "/v1/selling-now", "/v1/contribute", "/v1/health", "/v1/deep-analysis", "/v1/category-pulse", "/v1/trending"];
+const KNOWN_PATHS = ["/v1/library", "/v1/stats", "/v1/contributors", "/v1/selling-now", "/v1/contribute", "/v1/health", "/v1/deep-analysis", "/v1/category-pulse", "/v1/trending", "/v1/thumb"];
 
 export default {
   async fetch(request, env, ctx) {
@@ -1219,6 +1295,9 @@ export default {
       }
       if (path === "/v1/health" && request.method === "GET") {
         return handleHealth(request, env);
+      }
+      if (path === "/v1/thumb" && request.method === "GET") {
+        return handleThumb(request);
       }
       if (
         KNOWN_PATHS.includes(path) ||
