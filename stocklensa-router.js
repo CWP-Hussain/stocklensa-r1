@@ -292,6 +292,14 @@
     try { document.body.setAttribute('data-sl-route', current); } catch (e) { /* ignore */ }
     applyVisibility(def);
     enterRoute(def);
+    /* BUG B defence (fix pass #2, 2026-12-02): re-assert visibility AFTER
+       enterRoute. The route-entry code (MI tab load, Studio mount, key
+       panel) must never be able to leave a hidden page root visible —
+       the live re-check saw #research re-appear on non-search routes
+       after Try Demo, and no local repro found the exact path, so the
+       router re-asserts its own decision here and via the guard below.
+       The router is the sole owner of page-root visibility. */
+    applyVisibility(def);
     markActive();
     closeMore();
     closeTopMore();
@@ -459,6 +467,52 @@
     btn.setAttribute('aria-expanded', 'false');
   }
 
+  /* BUG B guard (fix pass #2, 2026-12-02): a MutationObserver that
+     re-asserts the router's visibility decision whenever any page root's
+     style/class/hidden changes. The live re-check saw #research re-appear
+     on Library/Studio/Metadata/Watchlist/Feedback/Contributors/Pulse
+     after Try Demo, but the trigger was never reproduced locally (desktop
+     + mobile, quick/slow nav, MI success AND failure paths, 5s sampling)
+     and no code outside this router sets display on a page root — so the
+     guard makes isolation hold even against an unidentified re-show path.
+     It only ever HIDES roots the current route does not want; it never
+     shows anything, and the router's own applyVisibility leaves the state
+     consistent, so the guard is a no-op in the normal case. */
+  var guarding = false;
+  function installVisibilityGuard() {
+    if (typeof MutationObserver === 'undefined') return;
+    var obs = new MutationObserver(function () {
+      if (guarding || !current) return;
+      var def = findRoute(current) || findRoute(HOME);
+      var wanted = {};
+      def.show.forEach(function (sel) { wanted[sel] = true; });
+      var havePrimary = def.show.some(function (sel) { return !!$(sel); });
+      if (!havePrimary && def.fallbackShow) {
+        def.fallbackShow.forEach(function (sel) { wanted[sel] = true; });
+      }
+      guarding = true;
+      try {
+        PAGE_ROOTS.forEach(function (sel) {
+          if (wanted[sel]) return;
+          var el = $(sel);
+          if (!el) return;
+          if (el.style.display !== 'none') el.style.display = 'none';
+        });
+      } finally {
+        guarding = false;
+      }
+    });
+    PAGE_ROOTS.forEach(function (sel) {
+      var el = $(sel);
+      if (el) {
+        obs.observe(el, {
+          attributes: true,
+          attributeFilter: ['style', 'class', 'hidden']
+        });
+      }
+    });
+  }
+
   function relabelNavs() {
     var links = document.querySelectorAll('[data-sl-route] .sl-router-label');
     for (var i = 0; i < links.length; i++) {
@@ -497,6 +551,7 @@
     } else {
       render(name);
     }
+    installVisibilityGuard();
   }
 
   if (document.readyState === 'loading') {

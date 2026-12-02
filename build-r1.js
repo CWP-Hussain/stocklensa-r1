@@ -270,7 +270,125 @@ function minifyCSS(code) {
   out = out.replace(/\s+/g, ' ');
   out = out.replace(/\s*([{}:;,>+~])\s*/g, '$1');
   out = out.replace(/;}/g, '}');
+  /* BUG A fix (fix pass #2, 2026-12-02): the punctuation strip above also
+     removes the spaces around + and - INSIDE calc()/min()/max()/clamp(),
+     and CSS requires whitespace around the binary + and - there —
+     `calc(100%+6px)` is INVALID, so the browser drops the whole
+     declaration. That dropped the More menu's `top: calc(100% + 6px)`,
+     so the menu overlapped its own trigger button and the 2nd click on
+     More hit the Contributors link underneath instead. Restore the
+     spaces around binary operators inside math functions. */
+  out = fixMathSpaces(out);
   return out.trim();
+}
+
+/* Restore required spaces around binary + / - inside CSS math functions
+   (calc/min/max/clamp). A + or - is binary when it has an operand on both
+   sides (not after '(', ',' or another operator, and not before ')' or
+   ','). Unary signs (e.g. calc(-10px)) are left untouched. Quoted strings
+   are passed through verbatim. */
+function fixMathSpaces(css) {
+  var out = '';
+  var i = 0, n = css.length;
+  var quote = null;
+  var depth = 0;      /* current paren depth */
+  var mathStack = []; /* paren depths at which each math fn opened */
+  while (i < n) {
+    var ch = css[i];
+    if (quote) {
+      out += ch;
+      if (ch === '\\' && i + 1 < n) { out += css[i + 1]; i += 2; continue; }
+      if (ch === quote) quote = null;
+      i++;
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; out += ch; i++; continue; }
+    if (ch === '(') {
+      if (isMathFnAt(css, i)) mathStack.push(depth);
+      depth++;
+      out += ch; i++; continue;
+    }
+    if (ch === ')') {
+      depth--;
+      if (mathStack.length && mathStack[mathStack.length - 1] === depth) mathStack.pop();
+      out += ch; i++; continue;
+    }
+    if ((ch === '+' || ch === '-') && mathStack.length) {
+      var prev = out.length ? out[out.length - 1] : '';
+      var next = i + 1 < n ? css[i + 1] : '';
+      var binary = prev !== '' && prev !== ' ' && prev !== '(' && prev !== ',' &&
+        prev !== '+' && prev !== '-' && prev !== '*' && prev !== '/' &&
+        next !== '' && next !== ' ' && next !== ')' && next !== ',' &&
+        next !== '+' && next !== '-' && next !== '*' && next !== '/';
+      if (binary) {
+        out += ' ' + ch + ' ';
+        i++;
+        continue;
+      }
+    }
+    out += ch;
+    i++;
+  }
+  return out;
+}
+
+/* True when the '(' at index i is the opening paren of a CSS math function
+   (calc/min/max/clamp). The name must not be part of a longer identifier. */
+function isMathFnAt(css, i) {
+  var names = ['clamp', 'calc', 'min', 'max'];
+  for (var k = 0; k < names.length; k++) {
+    var nm = names[k];
+    var s = i - nm.length;
+    if (s < 0) continue;
+    if (css.slice(s, i).toLowerCase() !== nm) continue;
+    var prev = s > 0 ? css[s - 1] : '';
+    if (/[a-zA-Z0-9_-]/.test(prev)) continue;
+    return true;
+  }
+  return false;
+}
+
+/* Build-gate check: find a binary + / - without surrounding spaces inside
+   a math function (invalid CSS — the browser drops the declaration).
+   Returns the offending snippet, or null when the CSS is clean. */
+function findBrokenMath(css) {
+  var i = 0, n = css.length;
+  var quote = null;
+  var depth = 0;
+  var mathStack = [];
+  while (i < n) {
+    var ch = css[i];
+    if (quote) {
+      if (ch === '\\' && i + 1 < n) { i += 2; continue; }
+      if (ch === quote) quote = null;
+      i++;
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; i++; continue; }
+    if (ch === '(') {
+      if (isMathFnAt(css, i)) mathStack.push(depth);
+      depth++;
+      i++;
+      continue;
+    }
+    if (ch === ')') {
+      depth--;
+      if (mathStack.length && mathStack[mathStack.length - 1] === depth) mathStack.pop();
+      i++;
+      continue;
+    }
+    if ((ch === '+' || ch === '-') && mathStack.length) {
+      var prev = i > 0 ? css[i - 1] : '';
+      var next = i + 1 < n ? css[i + 1] : '';
+      var binary = prev !== '' && prev !== ' ' && prev !== '(' && prev !== ',' &&
+        prev !== '+' && prev !== '-' && prev !== '*' && prev !== '/' &&
+        next !== '' && next !== ' ' && next !== ')' && next !== ',' &&
+        next !== '+' && next !== '-' && next !== '*' && next !== '/';
+      if (binary) return css.slice(Math.max(0, i - 25), Math.min(n, i + 26));
+    }
+    i++;
+  }
+  return null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -429,9 +547,16 @@ function main() {
       const min = minifyCSS(code);
       const open = (min.match(/{/g) || []).length;
       const close = (min.match(/}/g) || []).length;
-      if (open !== close || min.includes('/*')) {
+      /* BUG A gate (fix pass #2): a binary + / - without spaces inside
+         calc()/min()/max()/clamp() is invalid CSS and the browser drops
+         the declaration — never ship it minified. Fall back to the
+         verbatim source (still valid) and record a note. */
+      const broken = findBrokenMath(min);
+      if (open !== close || min.includes('/*') || broken) {
         fs.writeFileSync(dest, data);
-        manifest.notes.push(rel + ': CSS copied verbatim (brace/comment check failed)');
+        manifest.notes.push(rel + ': CSS copied verbatim (' +
+          (broken ? 'invalid calc/min/max/clamp spacing: ' + broken
+                  : 'brace/comment check failed') + ')');
       } else {
         fs.writeFileSync(dest, min, 'utf8');
         minified = true;
