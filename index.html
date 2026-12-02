@@ -1040,8 +1040,9 @@ gtag('config', 'G-1PDHN3PR7V');
       <button class="btn2" type="button" onclick="exportResults()" data-i18n="export_btn">Export</button>
       <span id="exportCount" class="muted small" style="font-weight:700"></span>
     </div>
-  </section>
-
+  <!-- Results zone lives INSIDE #research: the router hides #research on
+       non-search routes, so Popular Searches / summary / results / empty
+       must be children of #research, not siblings (Bug B, fix pass #3). -->
   <div class="popular">
     <span class="plabel" data-i18n="popular_label">Popular Searches</span>
     <button class="chip" type="button" onclick="popularGo('neon cyberpunk')">Neon Cyberpunk</button>
@@ -1123,6 +1124,7 @@ gtag('config', 'G-1PDHN3PR7V');
       </div>
     </div>
   </div>
+  </section>
 
 
   <section class="card" id="metaChecker">
