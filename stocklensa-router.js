@@ -544,6 +544,20 @@
       if (moreOpen && !e.target.closest('#sl-router-bottom')) closeMore();
       if (topMoreOpen && !e.target.closest('.sl-router-more-wrap')) closeTopMore();
     });
+    /* Route nav links through go(): a plain anchor click on the CURRENT
+       hash does nothing (no hashchange), so clicking Studio while already
+       on #/studio left a blank Studio unmounted. go() re-renders the
+       same hash (and re-opens the API panel). Plain left clicks only —
+       middle/ctrl/shift-click keeps the browser's new-tab behaviour. */
+    document.addEventListener('click', function (e) {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target && e.target.closest ? e.target.closest('a.sl-router-link') : null;
+      if (!a) return;
+      var r = a.getAttribute('data-sl-route');
+      if (!r) return;
+      e.preventDefault();
+      go(r);
+    });
     var name = readHash();
     if (name === null) {
       try { history.replaceState(null, '', '#/' + HOME); } catch (err) { /* ignore */ }

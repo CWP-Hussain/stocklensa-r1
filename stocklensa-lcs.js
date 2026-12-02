@@ -186,6 +186,12 @@
   _L('bulk_done', 'Done: {ok} concepts created, {fail} failed.', 'Mukammal: {ok} concepts ban gaye, {fail} fail hue.', 'সম্পন্ন: {ok}টি ধারণা তৈরি, {fail}টি ব্যর্থ।');
   _L('bulk_retrying', 'Retrying {n} failed…', '{n} failed dobara try ho rahe hain…', '{n}টি ব্যর্থ আবার চেষ্টা করা হচ্ছে…');
   _L('bulk_thumb_skipped', '{n} skipped — thumbnail could not be fetched (never metadata-only).', '{n} skip hue — thumbnail fetch nahi ho saki (kabhi metadata-only nahi).', '{n}টি বাদ — থাম্বনেইল আনা যায়নি (কখনো শুধু মেটাডেটা নয়)।');
+  _L('bulk_dl_previews', 'Download previews', 'Previews download karein', 'প্রিভিউ ডাউনলোড করুন');
+  _L('bulk_dl_zip', 'Download .zip', '.zip download karein', '.zip ডাউনলোড করুন');
+  _L('bulk_dl_progress', 'Downloading {done} of {total}…', '{total} mein se {done} download ho raha hai…', '{total}-এর মধ্যে {done} ডাউনলোড হচ্ছে…');
+  _L('bulk_dl_done', 'Downloaded {ok} of {total} previews.', '{total} mein se {ok} previews download ho gaye.', '{total}টির মধ্যে {ok}টি প্রিভিউ ডাউনলোড হয়েছে।');
+  _L('bulk_dl_failed_ids', 'Failed: {ids}', 'Fail hue: {ids}', 'ব্যর্থ: {ids}');
+  _L('bulk_dl_none', 'No preview image found for the selected assets.', 'Selected assets ke liye koi preview image nahi mili.', 'নির্বাচিত অ্যাসেটের জন্য কোনো প্রিভিউ ছবি পাওয়া যায়নি।');
   _L('export_metadata_title', 'Metadata export', 'Metadata export', 'মেটাডেটা এক্সপোর্ট');
   _L('field_asset_id', 'Asset ID', 'Asset ID', 'অ্যাসেট ID');
   _L('field_id', 'Asset ID', 'Asset ID', 'অ্যাসেট ID');
@@ -1765,7 +1771,8 @@
       cb.checked = isSelected(id) || (!isNaN(numId) && isSelected(numId));
     });
     document.querySelectorAll('[data-sl-selected-count]').forEach(function (el) { el.textContent = t('selected_count', { n: selectionCount() }); });
-    document.querySelectorAll('[data-sl-bulk-bar]').forEach(function (bar) { bar.style.display = selectionCount() ? '' : 'none'; });
+    /* Bulk bar stays visible on every card list (discoverability): the
+       user must see Select-all without selecting something first. */
   }
   /* Add a selection checkbox to an asset card element. Call once per
      card after results render; state persists across pages. */
@@ -1797,10 +1804,12 @@
   /* Bulk action bar HTML (integrator places it above results). Buttons
      call the bulk functions below; counts update via syncCardCheckboxes. */
   function bulkBarHtml() {
-    return '<div class="sl-lcs-bulkbar" data-sl-bulk-bar style="display:' + (selectionCount() ? '' : 'none') + '">' +
+    return '<div class="sl-lcs-bulkbar" data-sl-bulk-bar="">' +
       '<span data-sl-selected-count>' + escHtml(t('selected_count', { n: selectionCount() })) + '</span>' +
       '<button type="button" class="sl-lcs-btn" data-sl-bulk-select-all>' + escHtml(t('select_all')) + '</button>' +
       '<button type="button" class="sl-lcs-btn primary" data-sl-bulk-generate>' + ICONS.spark + ' ' + escHtml(t('bulk_generate')) + '</button>' +
+      '<button type="button" class="sl-lcs-btn" data-sl-bulk-dl>' + escHtml(t('bulk_dl_previews')) + '</button>' +
+      '<button type="button" class="sl-lcs-btn" data-sl-bulk-dl-zip>' + escHtml(t('bulk_dl_zip')) + '</button>' +
       '<button type="button" class="sl-lcs-btn" data-sl-bulk-export data-format="csv">CSV</button>' +
       '<button type="button" class="sl-lcs-btn" data-sl-bulk-export data-format="json">JSON</button>' +
       '<button type="button" class="sl-lcs-btn" data-sl-bulk-export data-format="txt">TXT</button>' +
@@ -1830,6 +1839,10 @@
         exportMetadata(assets, btn.getAttribute('data-format'));
       });
     });
+    var dl = barEl.querySelector('[data-sl-bulk-dl]');
+    if (dl) dl.addEventListener('click', function () { downloadSelectedPreviews(barEl, false); });
+    var dlz = barEl.querySelector('[data-sl-bulk-dl-zip]');
+    if (dlz) dlz.addEventListener('click', function () { downloadSelectedPreviews(barEl, true); });
     var clr = barEl.querySelector('[data-sl-bulk-clear]');
     if (clr) clr.addEventListener('click', function () { clearSelection(); });
     syncCardCheckboxes();
@@ -1928,6 +1941,157 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Bulk preview download (B3): each selected asset's preview image,
+     direct fetch first, Worker thumbnail proxy (/v1/thumb) on failure
+     (same fallback as the Studio thumbnail fetch). Individual files,
+     or one .zip (vanilla STORE writer below — no compression, no
+     dependency). Failures are reported by asset ID, never silent.    */
+  /* ------------------------------------------------------------------ */
+  function thumbBlobFor(asset) {
+    var url = (asset && (asset.thumb || asset.thumbnail || asset.thumbnail_url)) || '';
+    if (!url) return Promise.resolve(null);
+    if (typeof window.fetchThumbBlob === 'function') return window.fetchThumbBlob(url);
+    return fetch(url, { mode: 'cors' }).then(function (r) { return r.ok ? r.blob() : null; }).catch(function () { return null; });
+  }
+  function downloadBlobFile(name, blob) {
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url; link.download = name;
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(function () { if (URL.revokeObjectURL) URL.revokeObjectURL(url); }, 2000);
+  }
+  function previewFileName(asset, i) {
+    var id = String(asset.id != null ? asset.id : (asset.asset_id || ('asset' + (i + 1))));
+    return 'stocklensa-preview-' + id.replace(/[^A-Za-z0-9_-]/g, '') + '.jpg';
+  }
+  function blobToBytes(blob) {
+    if (blob.arrayBuffer) return blob.arrayBuffer().then(function (ab) { return new Uint8Array(ab); });
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(new Uint8Array(fr.result)); };
+      fr.onerror = function () { reject(new Error('read failed')); };
+      fr.readAsArrayBuffer(blob);
+    });
+  }
+  /* Minimal ZIP writer (STORE, no compression, no dependency):
+     local file headers + central directory + end record. */
+  var CRC_TABLE = (function () {
+    var table = [], c;
+    for (var n = 0; n < 256; n++) { c = n; for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); table[n] = c >>> 0; }
+    return table;
+  })();
+  function crc32(bytes) {
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ bytes[i]) & 0xFF];
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  function buildZip(files) {
+    /* files: [{name, bytes:Uint8Array}] -> Uint8Array (.zip, STORE) */
+    var localParts = [], centralParts = [], offset = 0;
+    var d = new Date();
+    var dosTime = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF;
+    var dosDate = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+    files.forEach(function (f) {
+      var nameBytes = new TextEncoder().encode(f.name);
+      var crc = crc32(f.bytes), size = f.bytes.length;
+      var local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true);
+      local.setUint16(4, 20, true);
+      local.setUint16(6, 0x0800, true);
+      local.setUint16(8, 0, true);
+      local.setUint16(10, dosTime, true);
+      local.setUint16(12, dosDate, true);
+      local.setUint32(14, crc, true);
+      local.setUint32(18, size, true);
+      local.setUint32(22, size, true);
+      local.setUint16(26, nameBytes.length, true);
+      local.setUint16(28, 0, true);
+      localParts.push(new Uint8Array(local.buffer), nameBytes, f.bytes);
+      var central = new DataView(new ArrayBuffer(46));
+      central.setUint32(0, 0x02014b50, true);
+      central.setUint16(4, 20, true);
+      central.setUint16(6, 20, true);
+      central.setUint16(8, 0x0800, true);
+      central.setUint16(10, 0, true);
+      central.setUint16(12, dosTime, true);
+      central.setUint16(14, dosDate, true);
+      central.setUint32(16, crc, true);
+      central.setUint32(20, size, true);
+      central.setUint32(24, size, true);
+      central.setUint16(28, nameBytes.length, true);
+      central.setUint16(30, 0, true);
+      central.setUint16(32, 0, true);
+      central.setUint16(34, 0, true);
+      central.setUint16(36, 0, true);
+      central.setUint32(38, 0, true);
+      central.setUint32(42, offset, true);
+      centralParts.push(new Uint8Array(central.buffer), nameBytes);
+      offset += 30 + nameBytes.length + size;
+    });
+    var centralSize = centralParts.reduce(function (s, p) { return s + p.length; }, 0);
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, files.length, true);
+    end.setUint16(10, files.length, true);
+    end.setUint32(12, centralSize, true);
+    end.setUint32(16, offset, true);
+    var parts = localParts.concat(centralParts);
+    parts.push(new Uint8Array(end.buffer));
+    var totalLen = parts.reduce(function (s, p) { return s + p.length; }, 0);
+    var out = new Uint8Array(totalLen), at = 0;
+    parts.forEach(function (p) { out.set(p, at); at += p.length; });
+    return out;
+  }
+  function downloadSelectedPreviews(barEl, asZip) {
+    var assets = selectedAssets();
+    if (!assets.length) { toastMsg(t('bulk_none')); return Promise.resolve({ ok: 0, total: 0, failed: [] }); }
+    var pr = barEl ? barEl.querySelector('[data-sl-bulk-progress]') : null;
+    var total = assets.length, done = 0, ok = [], failed = [];
+    function progress() { if (pr) pr.textContent = t('bulk_dl_progress', { done: done, total: total }); }
+    progress();
+    var seq = Promise.resolve();
+    assets.forEach(function (asset, i) {
+      seq = seq.then(function () {
+        return thumbBlobFor(asset).then(function (blob) {
+          done++; progress();
+          if (blob) ok.push({ asset: asset, blob: blob, name: previewFileName(asset, i) });
+          else failed.push(asset);
+        });
+      });
+    });
+    return seq.then(function () {
+      if (!ok.length) {
+        if (pr) pr.textContent = '';
+        toastMsg(t('bulk_dl_none'));
+        return { ok: 0, total: total, failed: failed };
+      }
+      var finish = function () {
+        if (pr) pr.textContent = '';
+        var msg = t('bulk_dl_done', { ok: ok.length, total: total });
+        if (failed.length) msg += ' ' + t('bulk_dl_failed_ids', { ids: failed.map(function (a) { return String(a.id != null ? a.id : (a.asset_id || '')); }).join(', ') });
+        toastMsg(msg);
+        return { ok: ok.length, total: total, failed: failed };
+      };
+      if (!asZip) {
+        ok.forEach(function (f) { downloadBlobFile(f.name, f.blob); });
+        return finish();
+      }
+      var reads = ok.map(function (f) { return blobToBytes(f.blob).then(function (bytes) { return { name: f.name, bytes: bytes }; }); });
+      return Promise.all(reads).then(function (files) {
+        var zipBytes = buildZip(files);
+        var dd = new Date();
+        var stamp = dd.getFullYear() + '-' + ('0' + (dd.getMonth() + 1)).slice(-2) + '-' + ('0' + dd.getDate()).slice(-2);
+        downloadBlobFile('stocklensa-previews-' + stamp + '.zip', new Blob([zipBytes], { type: 'application/zip' }));
+        return finish();
+      }).catch(function () {
+        if (pr) pr.textContent = '';
+        toastMsg(t('error_generic'));
+        return { ok: 0, total: total, failed: failed };
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Exports — every export in CSV, JSON and TXT (FR-SEL-4). Metadata    */
   /* fields (FR-SEL-3): asset ID, title, keywords, category, file type,  */
   /* downloads, views, contributor + country, upload date, Adobe URL,    */
@@ -2014,7 +2178,9 @@
     },
     bulk: {
       generateUniqueConcepts: bulkGenerateConcepts,
-      buildBulkTxt: buildBulkTxt
+      buildBulkTxt: buildBulkTxt,
+      downloadPreviews: downloadSelectedPreviews,
+      buildZip: buildZip
     },
     exports: {
       metadata: exportMetadata,
@@ -2043,4 +2209,15 @@
     }
   };
   window.LensaStudio = api;
+  /* Direct load / reload of #/studio: the router (stocklensa-router.js)
+     runs before this module loads, so its mount call is skipped and the
+     Studio region stays blank. Mount now if the current route is the
+     Studio and the mount point is still empty. */
+  try {
+    var _slHash = (window.location.hash || '').replace(/^#\/?/, '');
+    if (_slHash === 'studio') {
+      var _slMount = document.getElementById('slStudioMount');
+      if (_slMount && !_slMount.hasChildNodes()) mount('#slStudioMount');
+    }
+  } catch (e) { /* mount is a nicety on load */ }
 })();

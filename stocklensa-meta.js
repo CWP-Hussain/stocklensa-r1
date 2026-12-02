@@ -868,10 +868,13 @@
       thumb = img ? img.getAttribute('src') : '';
     }
     if (!thumb) { toast(tr('previewDownloadFailed')); return; }
-    fetch(thumb, { mode: 'cors' }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.blob();
-    }).then(function (blob) {
+    /* Direct fetch first, Worker thumbnail proxy (/v1/thumb) on failure —
+       same fallback as the Studio thumbnail fetch. */
+    var fetchBlob = (typeof window.fetchThumbBlob === 'function')
+      ? window.fetchThumbBlob(thumb)
+      : fetch(thumb, { mode: 'cors' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); });
+    fetchBlob.then(function (blob) {
+      if (!blob) throw new Error('no blob');
       var url = URL.createObjectURL(blob);
       var link = document.createElement('a');
       link.href = url;

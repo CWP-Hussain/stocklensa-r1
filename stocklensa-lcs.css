@@ -103,7 +103,7 @@
 /* Body, headings, choices */
 .sl-lcs-body h3 { margin: 2px 0 8px; font-size: 17px; }
 .sl-lcs-body h4 { margin: 0 0 6px; font-size: 15px; }
-.sl-lcs-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin: 8px 0; }
+.sl-lcs-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin: 8px 0; }
 .sl-lcs-choice {
   display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
   text-align: left;
@@ -164,7 +164,7 @@
 .sl-lcs-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--lcs-line); }
 
 /* Forms */
-.sl-lcs-panel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin: 8px 0; }
+.sl-lcs-panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 8px 0; }
 .sl-lcs-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .sl-lcs-flabel { font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 5px; }
 .sl-lcs-input, .sl-lcs-textarea {
@@ -244,7 +244,7 @@
 .sl-lcs-thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; }
 
 /* Concept cards + checklists */
-.sl-lcs-concepts { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.sl-lcs-concepts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
 .sl-lcs-concept {
   border: 1px solid var(--lcs-line);
   border-radius: 12px;

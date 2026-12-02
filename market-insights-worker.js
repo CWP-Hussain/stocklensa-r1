@@ -34,7 +34,7 @@
  * POOL_CAP (default 10000), DAILY_WRITE_CAP (default 5000).
  *
  * Abuse layers (per architecture doc sections 2.2 / 3.7):
- * server-side validation, per-token daily quota (50/day),
+ * server-side validation, per-token daily quota (100/day),
  * WAF rate-limit rule (Cloudflare dashboard, free plan 1 rule),
  * daily hard cap on writes, CONTRIBUTE_ENABLED kill switch.
  * Never stored here: API keys, emails, IPs, search queries.
@@ -65,7 +65,13 @@ const PER_PAGE = 100;
 const MAX_PAGE = 10000;
 const MAX_FILES_PER_REQUEST = 20;
 const MAX_BODY_BYTES = 64 * 1024; // 64 KB (architecture doc section 2.2)
-const TOKEN_QUOTA_PER_DAY = 50; // requests/day per anonymous token
+/* Share-pool rule (2026-12-02): a 100-asset search contributes in 5
+   requests of 20 files, so the per-token quota counts REQUESTS and must
+   allow a full day of normal searching: 100 requests/day = 20 full
+   100-asset searches/day = at most 2,000 files/day per token. The
+   global DAILY_WRITE_CAP (5000 files/day, all tokens) stays the abuse
+   backstop; POOL_CAP (10000 files) stays the pool ceiling. */
+const TOKEN_QUOTA_PER_DAY = 100; // requests/day per anonymous token
 const TOKEN_MAX_LENGTH = 80;
 const MAX_QUERY_LENGTH = 200;
 const CONTRIBUTORS_PER_PAGE = 100; // R1 FR-NAV-1: 100 per page everywhere
@@ -811,12 +817,12 @@ function validateFile(f, index) {
   }
   if (
     !Number.isInteger(f.downloads) ||
-    f.downloads < 0 ||
+    f.downloads < 1 ||
     f.downloads > 500000
   ) {
     return fail(
       "downloads",
-      "downloads must be an integer between 0 and 500000"
+      "downloads must be an integer between 1 and 500000"
     );
   }
   if (!FILE_TYPES.includes(f.file_type)) {
@@ -947,7 +953,7 @@ async function handleContribute(request, env) {
   const today = todayUTC();
   const tokenHash = await sha256Hex(token);
 
-  // 5. Per-token daily quota: 50 contribute requests/day.
+  // 5. Per-token daily quota: 100 contribute requests/day.
   const tokenRow = await env.DB.prepare(
     "SELECT day, contributes_today, blocked FROM anon_tokens WHERE token_hash = ?"
   )
