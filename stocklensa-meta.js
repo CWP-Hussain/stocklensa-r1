@@ -97,7 +97,8 @@
       topKeywords: 'Top repeated keywords',
       keyword: 'Keyword', uses: 'Assets using it',
       perType: 'Breakdown by file type',
-      singleType: 'All {n_assets} are {type}.',
+      singleTypeOne: 'All {n_assets} is a {type}.',
+      singleTypeMany: 'All {n_assets} are {type}.',
       fileType: 'File type', assets: 'Assets', downloads: 'Downloads',
       noAssets: 'No assets to analyse yet.',
       generatePrompt: 'Generate AI Prompt',
@@ -149,7 +150,8 @@
       topKeywords: 'Sab se zyada repeat hone wale keywords',
       keyword: 'Keyword', uses: 'Kitne assets mein',
       perType: 'File type ke mutabiq tafseel',
-      singleType: 'Sab {n_assets} {type} hain.',
+      singleTypeOne: 'Sab {n_assets} {type} hai.',
+      singleTypeMany: 'Sab {n_assets} {type} hain.',
       fileType: 'File type', assets: 'Assets', downloads: 'Downloads',
       noAssets: 'Abhi analyse karne ke liye koi asset nahi.',
       generatePrompt: 'AI Prompt Banayein',
@@ -201,7 +203,8 @@
       topKeywords: 'সবচেয়ে বেশি পুনরাবৃত্ত keyword',
       keyword: 'Keyword', uses: 'কত অ্যাসেটে আছে',
       perType: 'ফাইলের ধরন অনুযায়ী বিবরণ',
-      singleType: 'সব {n_assets} {type}.',
+      singleTypeOne: 'সব {n_assets} {type}.',
+      singleTypeMany: 'সব {n_assets} {type}.',
       fileType: 'ফাইলের ধরন', assets: 'অ্যাসেট', downloads: 'ডাউনলোড',
       noAssets: 'বিশ্লেষণের জন্য এখনও কোনো অ্যাসেট নেই.',
       generatePrompt: 'AI Prompt তৈরি করুন',
@@ -439,7 +442,7 @@
       '</div>') +
       '<div><h4>' + esc(tr('perType')) + '</h4>' +
       (singleType
-        ? '<p class="sl-meta-single-type">' + esc(tr('singleType').replace('{n_assets}', nAssets(ins.sampleSize)).replace('{type}', singleType)) + '</p>'
+        ? '<p class="sl-meta-single-type">' + esc(tr(ins.sampleSize === 1 ? 'singleTypeOne' : 'singleTypeMany').replace('{n_assets}', nAssets(ins.sampleSize)).replace('{type}', singleType + ((ins.sampleSize === 1 || singleType === '3D') ? '' : 's'))) + '</p>'
         : '<div class="sl-table-wrap"><table class="sl-table sl-meta-table"><thead><tr><th>' + esc(tr('fileType')) + '</th><th>' + esc(tr('assets')) + '</th><th>' + esc(tr('titleLength')) + '</th><th>' + esc(tr('keywordCount')) + '</th><th>' + esc(tr('downloads')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>') +
       '</div></div>' +
       (opts.hideActions ? '' :
@@ -1026,7 +1029,8 @@
       '.sl-meta-two-col--single{grid-template-columns:1fr}',
       '@media (max-width:900px){.sl-meta-two-col{grid-template-columns:1fr}}',
       '.sl-meta-panel .sl-meta-table{width:100%;border-collapse:collapse;font-size:13px;min-width:0}',
-      '.sl-meta-panel .sl-meta-table th,.sl-meta-panel .sl-meta-table td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--border,#1e293b)}',
+      '.sl-meta-panel .sl-meta-table th,.sl-meta-panel .sl-meta-table td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--border,#1e293b);white-space:normal}',
+      '@media (max-width:1000px){.sl-meta-panel .sl-meta-table{font-size:12px}.sl-meta-panel .sl-meta-table th,.sl-meta-panel .sl-meta-table td{padding:4px 4px}}',
       '.sl-meta-single-type{color:var(--muted,#94a3b8);font-size:13px;margin:2px 0 0}',
       '.sl-meta-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}',
       '.sl-meta-badge-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}',

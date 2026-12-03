@@ -401,3 +401,17 @@ html.light .sl-lcs-choice.on { background: linear-gradient(135deg, rgba(244,63,9
 html.light .sl-lcs-bulkbar { background: #ffffff; box-shadow: 0 8px 28px rgba(30,50,90,.12); }
 html.light .sl-lcs-toast { background: #ffffff; color: #0f1b30; }
 html.light .sl-lcs-select-box { background: rgba(255,255,255,.92); border-color: #0f1b30; }
+
+/* Studio (i) icons — own popover (see infoIcon in stocklensa-lcs.js).
+   28x28px hit target, same as the site-wide .sl-info-btn. The popover is
+   shown only when its .sl-lcs-help wrapper has .open (click toggle). */
+.sl-lcs-help { position: relative; display: inline-flex; align-items: center; vertical-align: middle; margin-left: 6px; }
+.sl-lcs-info { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; min-width: 28px; min-height: 28px; padding: 0; border-radius: 50%; border: 1px solid var(--lcs-line); background: var(--lcs-card); color: var(--lcs-muted); cursor: pointer; flex: 0 0 auto; }
+.sl-lcs-info:hover, .sl-lcs-help.open .sl-lcs-info { color: #fff; border-color: transparent; background: linear-gradient(135deg, #f43f5e, #f59e0b); }
+.sl-lcs-info:focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
+.sl-lcs-info svg { width: 14px; height: 14px; flex: 0 0 auto; }
+.sl-lcs-pop { display: none; position: absolute; top: calc(100% + 8px); left: 0; z-index: 60; min-width: 240px; max-width: 320px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--lcs-line); background: var(--lcs-card); color: var(--lcs-ink); box-shadow: 0 12px 32px rgba(2, 6, 23, 0.55); font-size: 13.5px; line-height: 1.55; text-align: left; font-weight: 400; }
+.sl-lcs-help.open .sl-lcs-pop { display: block; }
+@media (max-width: 600px) {
+  .sl-lcs-pop { position: fixed; left: 12px; right: 12px; top: auto; bottom: 76px; min-width: 0; max-width: none; }
+}

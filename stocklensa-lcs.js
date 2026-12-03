@@ -668,8 +668,23 @@
     code: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5.5 4L2 8l3.5 4M10.5 4L14 8l-3.5 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     close: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
   };
+  /* Info icon (data-sl-lcs-info="key"): click toggles a short explanation in
+     the user's language (texts live in SL_LCS_TEXTS, all 3 languages).
+     Own namespace ON PURPOSE — data-sl-info would let stocklensa-info.js
+     (SLInfo) attach a SECOND info button next to this one (it runs on every
+     language switch) showing the generic fallback text, because LCS keys do
+     not exist in SL_INFO_TEXTS. Same lesson as stocklensa-meta.js
+     (data-slmeta-info). The popover text is rendered inline, like meta.js. */
   function infoIcon(infoKey) {
-    return '<button type="button" class="sl-lcs-info" data-sl-info="' + escHtml(infoKey) + '" aria-label="' + escHtml(t('info_default')) + '" title="' + escHtml(t(infoKey) || t('info_default')) + '">' + ICONS.info + '</button>';
+    return '<span class="sl-lcs-help"><button type="button" class="sl-lcs-info" data-sl-lcs-info="' + escHtml(infoKey) + '" aria-label="' + escHtml(t('info_default')) + '" aria-expanded="false">' + ICONS.info + '</button>' +
+      '<span class="sl-lcs-pop" role="tooltip">' + escHtml(t(infoKey)) + '</span></span>';
+  }
+  function closeLcsInfoPops() {
+    document.querySelectorAll('.sl-lcs-help.open').forEach(function (w) {
+      w.classList.remove('open');
+      var b = w.querySelector('[data-sl-lcs-info]');
+      if (b) b.setAttribute('aria-expanded', 'false');
+    });
   }
 
   /* ------------------------------------------------------------------ */
@@ -1334,6 +1349,7 @@
   }
   var S = freshState();
   var mountEl = null;
+  var lcsEscBound = false;
   var onAssetNeeded = null; /* optional callback set by the integrator */
 
   function setStep(n) {
@@ -1452,7 +1468,11 @@
       }
     } else if (S.step === 4) {
       body = '<h3>' + escHtml(t('mode_title')) + '</h3><div class="sl-lcs-choices">' +
-        '<button type="button" class="sl-lcs-choice' + (S.mode === 'auto' ? ' on' : '') + '" data-action="set-mode" data-value="auto"><strong>' + ICONS.spark + ' ' + escHtml(t('mode_auto')) + '</strong><span>' + escHtml(t('mode_auto_hint')) + ' ' + infoIcon('info_auto') + '</span></button>' +
+        '<button type="button" class="sl-lcs-choice' + (S.mode === 'auto' ? ' on' : '') + '" data-action="set-mode" data-value="auto"><strong>' + ICONS.spark + ' ' + escHtml(t('mode_auto')) + '</strong><span>' + escHtml(t('mode_auto_hint')) + '</span></button>' +
+        /* The (i) sits OUTSIDE the choice button on purpose: a <button> inside
+           a <button> is invalid HTML — the parser hoists the inner button out,
+           which detached it from its .sl-lcs-help wrapper (popover never opened). */
+        infoIcon('info_auto') +
         '<button type="button" class="sl-lcs-choice' + (S.mode === 'custom' ? ' on' : '') + '" data-action="set-mode" data-value="custom"><strong>' + escHtml(t('mode_custom')) + '</strong><span>' + escHtml(t('mode_custom_hint')) + '</span></button>' +
         '</div>' +
         (S.mode === 'auto' ? '<div class="sl-lcs-row"><button type="button" class="sl-lcs-btn primary" data-action="apply-auto">' + ICONS.spark + ' ' + escHtml(t('auto_apply')) + '</button></div><p class="sl-lcs-muted">' + escHtml(t('override_note')) + '</p>' : '');
@@ -1609,6 +1629,25 @@
   }
   function onMountEvent(e) {
     var el = e.target.closest ? e.target.closest('[data-action]') : null;
+    if (e.type === 'click') {
+      /* Studio (i) icons: toggle this popover, close the others. Early return
+         so the click never also triggers the enclosing control (the icon sits
+         inside <label>s and, for Auto mode, inside the choice button). */
+      var infoBtn = e.target.closest ? e.target.closest('[data-sl-lcs-info]') : null;
+      if (infoBtn) {
+        e.preventDefault();
+        var wrap = infoBtn.closest('.sl-lcs-help');
+        var wasOpen = wrap && wrap.classList.contains('open');
+        closeLcsInfoPops();
+        if (wrap && !wasOpen) {
+          wrap.classList.add('open');
+          infoBtn.setAttribute('aria-expanded', 'true');
+        }
+        return;
+      }
+      /* Click elsewhere inside Studio closes any open info popover. */
+      closeLcsInfoPops();
+    }
     if (e.type === 'change' || e.type === 'input') {
       var sEl = e.target.closest ? e.target.closest('[data-setting]') : null;
       if (sEl) {
@@ -1697,6 +1736,12 @@
     if (opts && opts.onAssetNeeded) onAssetNeeded = opts.onAssetNeeded;
     mountEl = el;
     mountEl.classList.add('sl-lcs-host');
+    if (!lcsEscBound) {
+      lcsEscBound = true;
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeLcsInfoPops();
+      });
+    }
     mountEl.removeEventListener('click', onMountEvent);
     mountEl.removeEventListener('change', onMountEvent);
     mountEl.removeEventListener('input', onMountEvent);

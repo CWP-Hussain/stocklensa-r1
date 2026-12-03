@@ -34,13 +34,21 @@
  *   1. Old .sl-info buttons: replace help('infoX') calls in
  *      stocklensa-enhancements.js with data-sl-info="key" attributes on
  *      the heading/label, then call SLInfo.init() after render. Key map:
- *      infoMonthly->snapshots, infoPerformance->deepAnalysis,
+ *      infoMonthly->perMonth, infoPerformance->performance,
  *      infoHighAverage->trending, infoFresh->snapshots,
- *      infoDemand->poolStats, infoKeywords->metadataInsight,
- *      infoDeep->deepAnalysis, infoDownloadsByType->poolStats,
- *      infoCompetition->deepAnalysis, infoPulse->categoryPulse,
+ *      infoDemand->poolStats, infoKeywords->poolTopKeywords,
+ *      infoDeep->deepAnalysis, infoDownloadsByType->downloadsByType,
+ *      infoCompetition->competition, infoPulse->categoryPulse,
  *      infoTrending->trending, infoSnapshot->snapshots,
- *      infoAI->deepAnalysis, infoCost->costEstimator, infoPool->optIn.
+ *      infoAI->aiSplit, infoCost->costEstimator, infoPool->optIn,
+ *      infoLibraryFilters->libraryFilters,
+ *      infoContributorFilters->contributorFilters,
+ *      infoPoolStats->poolStats, infoPoolDownloads->poolDownloads,
+ *      infoMetadata->navMetadata, infoWatchlist->navWatchlist,
+ *      infoAiPredictions->aiPredictions, infoSearchImage->searchImage.
+ *      RULE (2026-12-03): every (i) shows its own section's text, never
+ *      another section's. optIn is reserved for the opt-in sharing control
+ *      itself (its label carries the text); no (i) button uses it.
  *      (infoDeep was reused for 6 placements — pick the key that matches
  *      each placement instead of reusing one text.)
  *   2. Old .engine-info-btn buttons (index.html, 5 buttons, toggleEngineHelp):
@@ -104,7 +112,18 @@
       metadataInsight: 'Metadata Insight is computed from the assets currently on screen: title length range, keyword count range and the most repeated keywords.',
       aiHandoff: 'Generate AI Prompt builds a ready prompt from this session\u2019s metadata rules. Copy it, attach the exported file, and paste both into another AI to generate metadata.',
       creativeStudio: 'Lensa Creative Studio creates three original concepts from one reference asset, then a production prompt for the one you pick. It blocks religious events, faces, hands and readable text.',
-      ads: 'Ads keep StockLensa free. They never block search, never play sound automatically, and never cover the search bar or results.'
+      ads: 'Ads keep StockLensa free. They never block search, never play sound automatically, and never cover the search bar or results.',
+      engines: 'Research engines run your searches. Lensa Core is the balanced default; Deep gives the richest detail, Explore finds wider results, Lite is cheapest, and Inspector checks single assets.',
+      enrichment: 'When download data is missing, a second engine run fills it in automatically. Turn it off to see only the raw results from your first engine.',
+      performance: 'Performance score rates downloads per month from 0 to 100. This filter shows only assets scoring 70 or more.',
+      perMonth: 'Downloads per month divides total downloads by the asset’s age in months, so a new asset can rank beside an older best-seller.',
+      downloadsByType: 'Downloads by file type adds up the recorded downloads of the pool’s assets in each type, so you can see which type buyers download most.',
+      poolTopKeywords: 'The most repeated keywords across the shared pool, with how many assets use each one. Frequent keywords show what the pool’s assets are mostly about.',
+      poolDownloads: 'Total recorded downloads across all assets in the shared pool. It grows as more searches are shared.',
+      competition: 'Competition lists the pool’s top keywords with how many assets use each one and their average downloads.',
+      aiSplit: 'AI split counts the pool’s assets by AI flag: made with AI, traditional, or unknown. Only assets whose AI status is known are counted in the two named groups.',
+      aiPredictions: 'AI Predictions suggests neutral commercial themes that may trend soon. Tap a theme to search it — it never suggests religious events.',
+      contributorFilters: 'Contributor filters narrow the creators list by sort order, file type, category or country. They apply to the shared pool sample, not to all of Adobe Stock.'
     },
     roman: {
       navHome: 'Home par search box aur latest highlights dikhte hain. Har research yahin se shuru karein.',
@@ -147,7 +166,18 @@
       metadataInsight: 'Metadata Insight screen par mojood assets se compute hota hai: title length range, keyword count range aur sab se zyada repeated keywords.',
       aiHandoff: 'Generate AI Prompt is session ke metadata rules se ready prompt banata hai. Copy karein, exported file attach karein, aur dono ko doosri AI mein paste karein taake metadata generate ho.',
       creativeStudio: 'Lensa Creative Studio ek reference asset se teen original concepts banata hai, phir aapki pasand ke liye production prompt. Ye religious events, faces, hands aur readable text ko block karta hai.',
-      ads: 'Ads ki wajah se StockLensa free hai. Ye search ko block nahi karte, khud sound nahi bajate, aur search bar ya results ko cover nahi karte.'
+      ads: 'Ads ki wajah se StockLensa free hai. Ye search ko block nahi karte, khud sound nahi bajate, aur search bar ya results ko cover nahi karte.',
+      engines: 'Research engines aapki searches chalate hain. Lensa Core balanced default hai; Deep sab se zyada detail deta hai, Explore zyada wide results dhoondta hai, Lite sab se sasta hai, aur Inspector single assets check karta hai.',
+      enrichment: 'Jab download data missing ho to doosra engine run usay automatically fill kar deta hai. Off kar dein taake sirf pehle engine ke raw results dikhein.',
+      performance: 'Performance score downloads per month ke hisab se 0 se 100 tak rate karta hai. Ye filter sirf 70 ya zyada score wale assets dikhata hai.',
+      perMonth: 'Downloads per month total downloads ko asset ki umar (months) se divide karta hai, taake naya asset purane best-seller ke saath rank kar sake.',
+      downloadsByType: 'Downloads by file type pool ke assets ke recorded downloads ko har type ke hisab se jorta hai, taake pata chale buyers sab se zyada kis type ko download karte hain.',
+      poolTopKeywords: 'Shared pool mein sab se zyada repeat hone wale keywords, har keyword kitne assets mein hai us ke saath. Zyada repeat hone wale keywords batate hain ke pool ke assets aksar kis baare mein hain.',
+      poolDownloads: 'Shared pool ke tamam assets ke total recorded downloads. Jaise jaise zyada searches share hoti hain, ye barhta hai.',
+      competition: 'Competition pool ke top keywords list karta hai — har keyword kitne assets mein hai aur uske average downloads.',
+      aiSplit: 'AI split pool ke assets ko AI flag ke hisab se ginta hai: AI se bane, traditional, ya unknown. Sirf woh assets jinki AI status maloom hai, do named groups mein gine jate hain.',
+      aiPredictions: 'AI Predictions neutral commercial themes suggest karta hai jo jald trend kar sakte hain. Search karne ke liye theme dabayein — ye kabhi religious events suggest nahi karta.',
+      contributorFilters: 'Contributor filters creators ki list ko sort order, file type, category ya country se narrow karte hain. Ye shared pool sample par lagte hain, pooray Adobe Stock par nahi.'
     },
     bn: {
       navHome: 'হোমে সার্চ বক্স এবং সর্বশেষ হাইলাইট দেখা যায়। প্রতিটি গবেষণা এখান থেকেই শুরু করুন।',
@@ -190,7 +220,18 @@
       metadataInsight: 'মেটাডেটা ইনসাইট বর্তমানে পর্দায় থাকা অ্যাসেট থেকে গণনা করা হয়: টাইটেলের দৈর্ঘ্যের পরিসর, কীওয়ার্ড সংখ্যার পরিসর এবং সবচেয়ে বেশি পুনরাবৃত্ত কীওয়ার্ড।',
       aiHandoff: 'Generate AI Prompt এই সেশনের মেটাডেটা নিয়ম থেকে একটি প্রস্তুত প্রম্পট বানায়। কপি করুন, এক্সপোর্ট করা ফাইল সংযুক্ত করুন এবং দুটোই অন্য AI-তে পেস্ট করুন, যাতে মেটাডেটা তৈরি হয়।',
       creativeStudio: 'Lensa Creative Studio একটি রেফারেন্স অ্যাসেট থেকে তিনটি মৌলিক ধারণা বানায়, তারপর আপনার পছন্দের জন্য প্রোডাকশন প্রম্পট। এটি ধর্মীয় অনুষ্ঠান, মুখ, হাত এবং পড়া যায় এমন লেখা ব্লক করে।',
-      ads: 'বিজ্ঞাপনের কারণে StockLensa বিনামূল্যে চলে। এগুলো অনুসন্ধানে বাধা দেয় না, নিজে থেকে শব্দ বাজায় না এবং সার্চ বার বা ফলাফল ঢাকে না।'
+      ads: 'বিজ্ঞাপনের কারণে StockLensa বিনামূল্যে চলে। এগুলো অনুসন্ধানে বাধা দেয় না, নিজে থেকে শব্দ বাজায় না এবং সার্চ বার বা ফলাফল ঢাকে না।',
+      engines: 'গবেষণা ইঞ্জিন আপনার অনুসন্ধান চালায়। Lensa Core ভারসাম্যপূর্ণ ডিফল্ট; Deep সবচেয়ে বেশি বিস্তারিত দেয়, Explore আরও বিস্তৃত ফলাফল খোঁজে, Lite সবচেয়ে সস্তা, এবং Inspector একক অ্যাসেট যাচাই করে।',
+      enrichment: 'ডাউনলোড ডেটা অনুপস্থিত থাকলে দ্বিতীয় ইঞ্জিন রান তা স্বয়ংক্রিয়ভাবে পূরণ করে। শুধু প্রথম ইঞ্জিনের কাঁচা ফলাফল দেখতে এটি বন্ধ করুন।',
+      performance: 'পারফরম্যান্স স্কোর প্রতি মাসের ডাউনলোড অনুযায়ী ০ থেকে ১০০ পর্যন্ত রেট করে। এই ফিল্টার শুধু ৭০ বা তার বেশি স্কোরের অ্যাসেট দেখায়।',
+      perMonth: 'প্রতি মাসের ডাউনলোড মোট ডাউনলোডকে অ্যাসেটের বয়স (মাস) দিয়ে ভাগ করে, যাতে নতুন অ্যাসেট পুরোনো বেস্ট-সেলারের পাশে স্থান পেতে পারে।',
+      downloadsByType: 'ফাইলের ধরন অনুযায়ী ডাউনলোড পুলের অ্যাসেটের রেকর্ড করা ডাউনলোড প্রতিটি ধরনে যোগ করে, যাতে বোঝা যায় ক্রেতারা কোন ধরন সবচেয়ে বেশি ডাউনলোড করেন।',
+      poolTopKeywords: 'শেয়ার করা পুলে সবচেয়ে বেশি পুনরাবৃত্ত কীওয়ার্ড, প্রতিটি কত অ্যাসেটে আছে তা সহ। ঘন ঘন আসা কীওয়ার্ড দেখায় পুলের অ্যাসেটগুলো বেশিরভাগ কী নিয়ে।',
+      poolDownloads: 'শেয়ার করা পুলের সব অ্যাসেটের মোট রেকর্ড করা ডাউনলোড। আরও অনুসন্ধান শেয়ার হলে এটি বাড়ে।',
+      competition: 'প্রতিযোগিতায় পুলের শীর্ষ কীওয়ার্ড তালিকাভুক্ত থাকে — প্রতিটি কত অ্যাসেটে আছে এবং তার গড় ডাউনলোড কত।',
+      aiSplit: 'AI বিভাজন পুলের অ্যাসেট AI ফ্ল্যাগ অনুযায়ী গোনে: AI দিয়ে তৈরি, প্রথাগত, বা অজানা। শুধু যে অ্যাসেটের AI অবস্থা জানা আছে সেগুলোই দুটি নির্দিষ্ট দলে গোনা হয়।',
+      aiPredictions: 'AI Predictions নিরপেক্ষ বাণিজ্যিক থিম সুপারিশ করে যা শীঘ্রই ট্রেন্ড করতে পারে। খুঁজতে থিমে ট্যাপ করুন — এটি কখনো ধর্মীয় অনুষ্ঠান সুপারিশ করে না।',
+      contributorFilters: 'কন্ট্রিবিউটর ফিল্টার নির্মাতাদের তালিকাকে সাজানোর ক্রম, ফাইলের ধরন, ক্যাটাগরি বা দেশ দিয়ে সংকীর্ণ করে। এগুলো শেয়ার করা পুলের নমুনায় প্রযোজ্য, পুরো Adobe Stock-এ নয়।'
     }
   };
 
@@ -217,7 +258,18 @@
       libraryFilters: 'Library filters', selection: 'Selection',
       exports: 'Exports', metadataInsight: 'Metadata Insight',
       aiHandoff: 'AI handoff prompt', creativeStudio: 'Lensa Creative Studio',
-      ads: 'Ads'
+      ads: 'Ads',
+      engines: 'Research engines',
+      enrichment: 'Missing data',
+      performance: 'Performance score',
+      perMonth: 'Downloads per month',
+      downloadsByType: 'Downloads by type',
+      poolTopKeywords: 'Top keywords',
+      poolDownloads: 'Pool downloads',
+      competition: 'Competition',
+      aiSplit: 'AI split',
+      aiPredictions: 'AI Predictions',
+      contributorFilters: 'Contributor filters'
     },
     roman: {
       navHome: 'Home', navSearch: 'Search', navKeyword: 'Keyword search',
@@ -240,7 +292,18 @@
       libraryFilters: 'Library filters', selection: 'Selection',
       exports: 'Exports', metadataInsight: 'Metadata Insight',
       aiHandoff: 'AI handoff prompt', creativeStudio: 'Lensa Creative Studio',
-      ads: 'Ads'
+      ads: 'Ads',
+      engines: 'Research engines',
+      enrichment: 'Missing data',
+      performance: 'Performance score',
+      perMonth: 'Downloads per month',
+      downloadsByType: 'Downloads by type',
+      poolTopKeywords: 'Top keywords',
+      poolDownloads: 'Pool downloads',
+      competition: 'Competition',
+      aiSplit: 'AI split',
+      aiPredictions: 'AI Predictions',
+      contributorFilters: 'Contributor filters'
     },
     bn: {
       navHome: 'হোম', navSearch: 'অনুসন্ধান', navKeyword: 'কীওয়ার্ড সার্চ',
@@ -263,7 +326,18 @@
       libraryFilters: 'লাইব্রেরি ফিল্টার', selection: 'নির্বাচন',
       exports: 'এক্সপোর্ট', metadataInsight: 'মেটাডেটা ইনসাইট',
       aiHandoff: 'AI হ্যান্ডঅফ প্রম্পট', creativeStudio: 'Lensa Creative Studio',
-      ads: 'বিজ্ঞাপন'
+      ads: 'বিজ্ঞাপন',
+      engines: 'গবেষণা ইঞ্জিন',
+      enrichment: 'অনুপস্থিত ডেটা',
+      performance: 'পারফরম্যান্স স্কোর',
+      perMonth: 'প্রতি মাসের ডাউনলোড',
+      downloadsByType: 'ধরন অনুযায়ী ডাউনলোড',
+      poolTopKeywords: 'শীর্ষ কীওয়ার্ড',
+      poolDownloads: 'পুল ডাউনলোড',
+      competition: 'প্রতিযোগিতা',
+      aiSplit: 'AI বিভাজন',
+      aiPredictions: 'AI Predictions',
+      contributorFilters: 'কন্ট্রিবিউটর ফিল্টার'
     }
   };
 
