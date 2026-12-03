@@ -298,8 +298,11 @@ button.kwchip.more:hover{border-color:transparent;background:var(--grad);color:#
 .pfbar-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .pfbar-actions .btn2{padding:8px 16px;font-size:13px}
 .pfbar-actions .btn{padding:9px 18px;font-size:13px}
-.pfbar-stats{display:flex;gap:8px 22px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);font-size:13px;font-weight:700}
-.pfbar-stats b{font-family:"JetBrains Mono",monospace}
+.pfbar-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 16px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);font-size:13px}
+.pf-stat{display:flex;flex-direction:column;gap:1px;min-width:0}
+.pf-stat-label{font-size:11px;color:var(--muted);font-weight:600}
+.pf-stat b{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700}
+.pf-stat small{font-size:11px;color:var(--muted)}
 .pfbar-note{margin-top:10px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent-hi);border-radius:11px;padding:10px 12px;font-size:13px;font-weight:600;line-height:1.55}
 .missbar{background:var(--amber-soft);border:1.5px solid var(--amber-border);border-radius:16px;padding:16px;box-shadow:var(--shadow-sm);margin:0 0 16px}
 .filter-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--amber-soft);border:1.5px solid var(--amber-border);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow-sm);margin:0 0 16px;font-weight:600}
@@ -1813,7 +1816,7 @@ function runImageSearch(){if(runActive)return toast(t('toast_search_running'));v
       groups.forEach(function(g){g.forEach(function(r){if(!seen[r.id]){seen[r.id]=1;r._match=imageMatchScore(r);merged.push(r)}})});
       merged.sort(function(a,b){return (b._match||0)-(a._match||0)||b.downloads-a.downloads});
       current=merged;currentLabel=t('img_search_adv')+': '+term+' ('+t('img_match_note')+')';
-      setProg(t('img_multi_done').replace('{n}',merged.length),100);
+      setProg(t('img_multi_done').replace('{n_assets}',nAssets(merged.length)),100);
       finishRun();
     }).catch(function(e){finishRun(e.message,!!(e&&e.stopped))});
     return;
@@ -1915,9 +1918,9 @@ function runAssets(){
   if(!ids.length)return toast(t('m_need_asset_id'));
   portfolioInfo=null;portfolioReturn=null;missingReport=null;savedReturn=null;pfFull=false;pfPage=1;
   if(!getKey()){openKeyPanel();return toast(t('key_needed'))}
-  stopping=false;runActive=true;runStartTs=Date.now();setRunUI();document.getElementById('stopBtn').style.display='inline-flex';showLoading(ids.length+' assets');
+  stopping=false;runActive=true;runStartTs=Date.now();setRunUI();document.getElementById('stopBtn').style.display='inline-flex';showLoading(nAssets(ids.length));
   runAssetLookup(ids).then(function(rows){var c=collectPublic(rows,'');return enrich(c.ids,c.fb)}).then(function(res){
-    current=res;currentLabel=ids.length+' assets';
+    current=res;currentLabel=nAssets(ids.length);
     /* Pehle analyzer jo ID wapas nahi deta tha woh chup chaap gayab ho jata tha \u2014 koi list nahi banti thi. Ab requested vs found ka hisaab karke missing IDs ki report banti hai, jo results ke upar bar mein dikhti hai. */
     var found={};res.forEach(function(r){found[r.id]=1});
     var missing=ids.filter(function(id){return !found[id]});
@@ -1968,14 +1971,14 @@ function renderPortfolioBar(){
     if(!portfolioReturn&&savedReturn&&currentLabel==='Saved Assets'){
       var vlist=current.slice(),vs=metricStats(vlist);
       var vh='<div class="pfbar-top"><div><div class="pfbar-title">'+IC.heart+' '+esc(t('m_saved_title'))+'</div><div class="pfbar-meta">'+esc(t('m_saved_meta').replace('{label}',savedReturn.label||'Results'))+'</div></div><div class="pfbar-actions"><button class="btn2" type="button" onclick="clearSaved()">'+esc(t('m_saved_clear'))+'</button><button class="btn2" type="button" onclick="backFromSaved()">'+IC.back+' Back to results</button></div></div>';
-      vh+='<div class="pfbar-stats"><span>Assets shown: <b>'+vlist.length+'</b></span><span>'+esc(t('stat_total'))+': <b>'+(vs.known?vs.total.toLocaleString():'—')+'</b></span>'+(vs.top?'<span>Top asset: <b>'+Number(vs.top.downloads).toLocaleString()+' '+IC.dl+'</b></span>':'')+'</div>'+metricCoverageHtml(vs);
+      vh+='<div class="pfbar-stats"><div class="pf-stat"><span class="pf-stat-label">Assets shown</span><b>'+vlist.length+'</b></div><div class="pf-stat"><span class="pf-stat-label">'+esc(t('stat_total'))+'</span><b>'+(vs.known?vs.total.toLocaleString():'—')+'</b></div>'+(vs.top?'<div class="pf-stat"><span class="pf-stat-label">Top asset</span><b>'+Number(vs.top.downloads).toLocaleString()+' '+IC.dl+'</b></div>':'')+'</div>'+metricCoverageHtml(vs);
       bar.innerHTML=vh;bar.style.display='block';return;
     }
     /* Similar-assets view */
     if(!portfolioReturn){bar.style.display='none';bar.innerHTML='';return}
     var slist=current.slice(),ss=metricStats(slist);
     var sh='<div class="pfbar-top"><div><div class="pfbar-title">'+esc(currentLabel)+'</div><div class="pfbar-meta">'+esc(t('m_similar_meta'))+'</div></div><div class="pfbar-actions"><button class="btn2" type="button" onclick="backFromPortfolio()">'+IC.back+' Back to results</button></div></div>';
-    sh+='<div class="pfbar-stats"><span>Assets shown: <b>'+slist.length+'</b></span><span>'+esc(t('stat_total'))+': <b>'+(ss.known?ss.total.toLocaleString():'—')+'</b></span>'+(ss.top?'<span>Top asset: <b>'+Number(ss.top.downloads).toLocaleString()+' '+IC.dl+'</b></span>':'')+'</div>'+metricCoverageHtml(ss);
+    sh+='<div class="pfbar-stats"><div class="pf-stat"><span class="pf-stat-label">Assets shown</span><b>'+slist.length+'</b></div><div class="pf-stat"><span class="pf-stat-label">'+esc(t('stat_total'))+'</span><b>'+(ss.known?ss.total.toLocaleString():'—')+'</b></div>'+(ss.top?'<div class="pf-stat"><span class="pf-stat-label">Top asset</span><b>'+Number(ss.top.downloads).toLocaleString()+' '+IC.dl+'</b></div>':'')+'</div>'+metricCoverageHtml(ss);
     bar.innerHTML=sh;bar.style.display='block';return;
   }
   var list=current.slice(),st=metricStats(list),known=list.filter(function(r){return r.hasDownloads!==false});
@@ -1987,7 +1990,15 @@ function renderPortfolioBar(){
   h+='<a class="btn2" href="https://stock.adobe.com/contributor/'+encodeURIComponent(portfolioInfo.id)+'" target="_blank" rel="noopener">'+esc(t('m_pf_view_adobe'))+' '+IC.ext+'</a>';
   if(portfolioInfo.limited)h+='<button class="btn" type="button" onclick="retryPortfolioLive()">'+esc(t('m_pf_load_full'))+'</button>';
   h+='</div></div>';
-  h+='<div class="pfbar-stats"><span>Total assets: <b>'+list.length+'</b></span><span>'+esc(t('stat_total'))+': <b>'+(st.known?st.total.toLocaleString():'—')+'</b>'+(pfComplete?' (full portfolio)':' (at least — load a bigger size)')+'</span><span>Selling assets: <b>'+(st.known?sellingN:'—')+'</b></span><span>Zero downloads: <b>'+(st.known?zeroN:'—')+'</b></span><span>Avg downloads / month: <b>'+(st.known?avgPm.toFixed(1):'—')+'</b></span>'+(st.top?'<span>Top asset: <b>'+Number(st.top.downloads).toLocaleString()+' '+IC.dl+'</b></span>':'')+'<span>'+esc(t('pf_fresh').replace('{n}',freshN))+'</span><span>'+esc(t('pf_old').replace('{n}',oldN))+'</span></div>'+metricCoverageHtml(st);
+  h+='<div class="pfbar-stats">'+
+  '<div class="pf-stat"><span class="pf-stat-label">Total assets</span><b>'+list.length+'</b></div>'+
+  '<div class="pf-stat"><span class="pf-stat-label">'+esc(t('stat_total'))+'</span><b>'+(st.known?st.total.toLocaleString():'—')+'</b><small>'+(pfComplete?'full portfolio':'at least — load a bigger size')+'</small></div>'+
+  '<div class="pf-stat"><span class="pf-stat-label">Selling assets</span><b>'+(st.known?sellingN:'—')+'</b></div>'+
+  '<div class="pf-stat"><span class="pf-stat-label">Zero downloads</span><b>'+(st.known?zeroN:'—')+'</b></div>'+
+  '<div class="pf-stat"><span class="pf-stat-label">Avg downloads / month</span><b>'+(st.known?avgPm.toFixed(1):'—')+'</b></div>'+
+  (st.top?'<div class="pf-stat"><span class="pf-stat-label">Top asset</span><b>'+Number(st.top.downloads).toLocaleString()+' '+IC.dl+'</b></div>':'')+
+  '<div class="pf-stat"><span class="pf-stat-label">'+esc(t('pf_fresh_label'))+'</span><b>'+freshN+'</b></div>'+
+  '<div class="pf-stat"><span class="pf-stat-label">'+esc(t('pf_old_label'))+'</span><b>'+oldN+'</b></div></div>'+metricCoverageHtml(st);
   if(portfolioInfo.limited)h+='<div class="pfbar-note">'+esc(portfolioInfo.note||t('m_pf_note_default'))+'</div>';
   h+='<div id="slPfMetaMount"></div>';
   bar.innerHTML=h;bar.style.display='block';
@@ -2021,7 +2032,7 @@ function render(){
   document.getElementById('empty').style.display='none';document.getElementById('summary').style.display='block';
   document.getElementById('resHead').parentElement.style.display='none';
   document.getElementById('summaryBar').style.display='block';
-  document.getElementById('sumText').textContent=t('res_found').replace('{n}',list.length).replace('{label}',currentLabel);
+  document.getElementById('sumText').textContent=t('res_found').replace('{n_assets}',nAssets(list.length)).replace('{label}',currentLabel);
   var knownMetrics=list.filter(function(r){return r.hasDownloads!==false}),unknownMetricCount=list.length-knownMetrics.length;
   var total=0,zero=0;knownMetrics.forEach(function(r){total+=Number(r.downloads)||0;if(Number(r.downloads)===0)zero++});
   var avg=knownMetrics.length?total/knownMetrics.length:0;
@@ -2036,7 +2047,7 @@ function render(){
   var statsData=[[t('stat_sample'),String(list.length),'good'],[t('stat_total'),totalLabel,knownMetrics.length?condDl(avg):'mid'],[t('stat_avg'),avgLabel,knownMetrics.length?condDl(avg):'mid'],[t('stat_median'),medLabel,med==null?'mid':(med===0?'bad':(med<5?'mid':'good'))],[t('stat_zero'),zeroLabel,knownMetrics.length?(zeroPct<=25?'good':(zeroPct<=60?'mid':'bad')):'mid'],[t('stat_top'),top?top.downloads.toLocaleString():'—',top?condTop(top.downloads):'mid',top?IC.dl:'']];
   document.getElementById('stats').innerHTML=statsData.map(function(x){return '<div class="stat '+x[2]+'"><b>'+esc(x[1])+(x[3]||'')+'</b><span>'+esc(x[0])+'</span></div>'}).join('');
   var risingN=0;knownMetrics.forEach(function(r){if(perMonth(r)>=5&&ageInfo(r.upload).days<180)risingN++});
-  document.getElementById('sumText').innerHTML=esc(t('verdict')).replace('{n}',esc(String(list.length))).replace('{top}','<b class="v-'+(top?condTop(top.downloads):'mid')+'">'+esc(top?top.downloads.toLocaleString():'—')+'</b>').replace('{rising}','<b class="v-'+(risingN===0?'bad':(risingN<5?'mid':'good'))+'">'+esc(String(risingN))+'</b>').replace('{avg}','<b class="v-'+(knownMetrics.length?condDl(avg):'mid')+'">'+esc(knownMetrics.length?avg.toFixed(1):'—')+'</b>');
+  document.getElementById('sumText').innerHTML=esc(t('verdict')).replace('{n_assets}',esc(nAssets(list.length))).replace('{top}','<b class="v-'+(top?condTop(top.downloads):'mid')+'">'+esc(top?top.downloads.toLocaleString():'—')+'</b>').replace('{rising}','<b class="v-'+(risingN===0?'bad':(risingN<5?'mid':'good'))+'">'+esc(String(risingN))+'</b>').replace('{avg}','<b class="v-'+(knownMetrics.length?condDl(avg):'mid')+'">'+esc(knownMetrics.length?avg.toFixed(1):'—')+'</b>');
   renderDemandSignals(list,avg,zeroPct,risingN);
   renderAiVsBox(list);renderContribBox(list);renderSearchMeta(list);
   var _rt=document.getElementById('resToolbar');if(_rt)_rt.style.display='flex';
@@ -2051,7 +2062,7 @@ function render(){
   var kwc={};list.forEach(function(r){(r.keywords||[]).forEach(function(k){k=String(k).toLowerCase().trim();if(k&&k.length>1)kwc[k]=(kwc[k]||0)+1})});
   var kwArr=Object.keys(kwc).map(function(k){return[k,kwc[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,12);
   document.getElementById('topkws').innerHTML=kwArr.length?kwArr.map(function(kv){return '<button class="chip kw" type="button" data-q="'+esc(kv[0])+'" onclick="searchTerm(this.dataset.q)">'+esc(kv[0])+' ('+kv[1]+')</button>'}).join(''):'<span class="muted">'+esc(t('m_kw_none'))+'</span>';
-  var filterBanner='';if(!list.length&&current.length){filterBanner='<div class="filter-banner" role="status"><span>'+esc(t('filter_hidden').replace('{n}',current.length))+'</span><button class="btn2" type="button" onclick="clearAllFilters()">'+esc(t('clear_filters'))+'</button></div>'}
+  var filterBanner='';if(!list.length&&current.length){filterBanner='<div class="filter-banner" role="status"><span>'+esc(pickCount('filter_hidden_one','filter_hidden_many',current.length))+'</span><button class="btn2" type="button" onclick="clearAllFilters()">'+esc(t('clear_filters'))+'</button></div>'}
   var pageList=getPageList(list);var gridHtml='<div class="grid">'+pageList.map(function(r,ix){return cardHtmlFor(r,ix)}).map(function(cardHtml,idx){return cardHtml+(((idx+1)%6===0&&(idx+1)<pageList.length)?adSlotHtml('infeed',idx):'')}).join('')+'</div>'+nativeHtml();if(groupByOn){gridHtml=groupedHtml(pageList)}document.getElementById('results').innerHTML=filterBanner+gridHtml+pagerHtml(list);armInfeedAds();armNativeAds();slAfterRender(list);
 }
 function ageShort(r){if(!r.upload)return '\u2014';var a=ageInfo(r.upload);if(a.days>=365){var y=Math.floor(a.days/365);return y+(y===1?' year ago':' years ago')}if(a.days>=30){var m=Math.floor(a.days/30.44);return m+(m===1?' month ago':' months ago')}return a.days+(a.days===1?' day ago':' days ago')}
@@ -2531,7 +2542,7 @@ stat_median: "Typical",
 stat_zero: "Zero Downloads",
 stat_top: "Top Asset",
 res_for: "Results for \"{label}\"",
-res_found: "Found {n} assets for \"{label}\"",
+res_found: "Found {n_assets} for \"{label}\"",
 res_count: "{shown} shown \u2022 {total} in sample",
 prog_searching: "Searching results: \"{q}\"",
 prog_contrib: "Loading contributor portfolio\u2026",
@@ -2551,7 +2562,8 @@ ad_next_n: "Next ad after {n} searches",
 ad_time: "Ad time!",
 ad_pro: "Pro \u2014 ad-free",
 export_btn: "Export",
-export_count: "Export {n} filtered assets",
+export_count_one: "Export 1 filtered asset",
+  export_count_many: "Export {n} filtered assets",
 export_empty: "No results to export \u2014 check the Min/Max DL filter.",
 copy_title: "Copy title",
 copy_title_kw: "Copy title + keywords",
@@ -2588,7 +2600,7 @@ filter_hideold: "Hide old (2+ yrs)",
 filter_onlykw: "Only with keywords",
 group_by: "Group by category",
 group_off: "Ungroup",
-verdict: "{n} assets \u2022 top download {top} \u2022 {rising} high monthly average \u2022 avg {avg}",
+verdict: "{n_assets} \u2022 top download {top} \u2022 {rising} high monthly average \u2022 avg {avg}",
 badge_rising: "High monthly average",
 badge_fresh: "Fresh",
 badge_old: "Old",
@@ -2649,11 +2661,12 @@ fb_liked_by: "Liked by {n} users",
   img_vision_error: "Image analysis failed: ",
   img_colour_fallback: "Colour-based terms are shown instead.",
   img_search_adv: "Image search (keyword match)",
-  img_multi_done: "{n} assets found",
+  img_multi_done: "{n_assets} found",
   pf_need_id: "Please enter a Contributor ID first.",
-  pf_confirm: "Load the full portfolio of {n} assets? Cost about ${cost} of Apify credit. Continue?",
-  pf_cost_note: "Estimated Apify usage: {cost} for {n} assets at the selected research engine rate. Actual usage may vary by actor and platform usage.",
-  filter_hidden: "{n} assets are hidden by your current filters.",
+  pf_confirm: "Load the full portfolio of {n_assets}? Cost about ${cost} of Apify credit. Continue?",
+  pf_cost_note: "Estimated Apify usage: {cost} for {n_assets} at the selected research engine rate. Actual usage may vary by actor and platform usage.",
+  filter_hidden_one: "1 asset is hidden by your current filters.",
+  filter_hidden_many: "{n} assets are hidden by your current filters.",
   clear_filters: "Clear filters",
   fc_sort_type: "Sort & Type",
   fc_refine: "Refine",
@@ -2663,7 +2676,9 @@ fb_liked_by: "Liked by {n} users",
   pf_none: "No assets found for this contributor.",
   pf_stopped: "Portfolio load stopped \u2014 previous results restored.",
   pf_fresh: "Fresh (<6 mo): {n}",
+  pf_fresh_label: "Fresh (<6 mo)",
   pf_old: "Old (2+ yrs): {n}",
+  pf_old_label: "Old (2+ yrs)",
   fb_ratings: "ratings",
   ab_thanks: "Thank you! Ads are off now \u2014 StockLensa stays free because of your support.",
   ab_still_on: "Ad blocker is still on \u2014 please turn it off and try again.",
@@ -2796,7 +2811,8 @@ m_asset_notfound: "Asset not found.",
 m_sim_no_kw: "This asset has no keywords \u2014 a similar search is not possible.",
 m_sim_none: "No asset like this one was found in this sample \u2014 for a live similar search, add an API key.",
 m_sim_found: "Similar assets found \u2014 from Demo/local data (without a key). For live results, search with an API key.",
-m_sim_found_n: "{n} similar assets found (Demo/local).",
+m_sim_found_n_one: "1 similar asset found (Demo/local).",
+  m_sim_found_n_many: "{n} similar assets found (Demo/local).",
 m_sim_running: "Similar search running: \"{q}\"",
 m_pf_full_done: "Done \u2014 full portfolio ready.",
 m_pf_done: "Done \u2014 portfolio ready.",
@@ -2906,12 +2922,14 @@ foot_psl: "PrinceStockLab",
   ai_ai: "AI-generated",
   ai_trad: "Traditional",
   ai_unknown: "Unknown flag",
-  ai_assets: "assets",
+  asset_one: "asset",
+  asset_many: "assets",
   ai_sentence_mixed: "AI-made assets are {p}% of this sample; traditional assets bring {d}% of its downloads.",
   ai_sentence_trad: "No AI-flagged asset in this sample \u2014 every flagged asset is traditional.",
   ai_sentence_unknown: "No asset in this sample carries an AI flag, so no AI split can be shown.",
   contrib_title: "Contributors in these results",
-  contrib_count: "{n} contributors in this sample",
+  contrib_count_one: "1 contributor in this sample",
+  contrib_count_many: "{n} contributors in this sample",
   contrib_more: "+ {n} more",
   copy_id: "Copy ID",
   copy_id_done: "Asset ID copied.",
@@ -3368,7 +3386,7 @@ stat_median: "\u09b8\u09be\u09a7\u09be\u09b0\u09a3",
 stat_zero: "\u09b6\u09c2\u09a8\u09cd\u09af \u09a1\u09be\u0989\u09a8\u09b2\u09cb\u09a1",
 stat_top: "\u099f\u09aa \u0985\u09cd\u09af\u09be\u09b8\u09c7\u099f",
 res_for: "\"{label}\"-\u098f\u09b0 \u09ab\u09b2\u09be\u09ab\u09b2",
-res_found: "\"{label}\"-\u098f\u09b0 \u099c\u09a8\u09cd\u09af {n}\u099f\u09bf \u0985\u09cd\u09af\u09be\u09b8\u09c7\u099f \u09aa\u09be\u0993\u09af\u09bc\u09be \u0997\u09c7\u099b\u09c7",
+res_found: "\"{label}\"-\u098f\u09b0 \u099c\u09a8\u09cd\u09af {n_assets} \u09aa\u09be\u0993\u09af\u09bc\u09be \u0997\u09c7\u099b\u09c7",
 res_count: "{shown}\u099f\u09bf \u09a6\u09c7\u0996\u09be\u09a8\u09cb \u09b9\u09af\u09bc\u09c7\u099b\u09c7 \u2022 \u09a8\u09ae\u09c1\u09a8\u09be\u09af\u09bc {total}\u099f\u09bf",
 prog_searching: "\u09ab\u09b2\u09be\u09ab\u09b2 \u0996\u09cb\u0981\u099c\u09be \u09b9\u099a\u09cd\u099b\u09c7: \"{q}\"",
 prog_contrib: "\u0995\u09a8\u099f\u09cd\u09b0\u09bf\u09ac\u09bf\u0989\u099f\u09b0 \u09aa\u09cb\u09b0\u09cd\u099f\u09ab\u09cb\u09b2\u09bf\u0993 \u09b2\u09cb\u09a1 \u09b9\u099a\u09cd\u099b\u09c7\u2026",
@@ -3388,7 +3406,8 @@ ad_next_n: "\u09aa\u09b0\u09c7\u09b0 \u09ac\u09bf\u099c\u09cd\u099e\u09be\u09aa\
 ad_time: "\u09ac\u09bf\u099c\u09cd\u099e\u09be\u09aa\u09a8\u09c7\u09b0 \u09b8\u09ae\u09af\u09bc!",
 ad_pro: "\u09aa\u09cd\u09b0\u09cb \u2014 \u09ac\u09bf\u099c\u09cd\u099e\u09be\u09aa\u09a8 \u099b\u09be\u09a1\u09bc\u09be",
 export_btn: "\u098f\u0995\u09cd\u09b8\u09aa\u09cb\u09b0\u09cd\u099f",
-export_count: "{n}\u099f\u09bf \u09ab\u09bf\u09b2\u09cd\u099f\u09be\u09b0 \u0995\u09b0\u09be \u0985\u09cd\u09af\u09be\u09b8\u09c7\u099f \u098f\u0995\u09cd\u09b8\u09aa\u09cb\u09b0\u09cd\u099f \u0995\u09b0\u09c1\u09a8",
+export_count_one: "1\u099f\u09bf \u09ab\u09bf\u09b2\u09cd\u099f\u09be\u09b0 \u0995\u09b0\u09be \u0985\u09cd\u09af\u09be\u09b8\u09c7\u099f \u098f\u0995\u09cd\u09b8\u09aa\u09cb\u09b0\u09cd\u099f \u0995\u09b0\u09c1\u09a8",
+  export_count_many: "{n}\u099f\u09bf \u09ab\u09bf\u09b2\u09cd\u099f\u09be\u09b0 \u0995\u09b0\u09be \u0985\u09cd\u09af\u09be\u09b8\u09c7\u099f \u098f\u0995\u09cd\u09b8\u09aa\u09cb\u09b0\u09cd\u099f \u0995\u09b0\u09c1\u09a8",
 export_empty: "\u098f\u0995\u09cd\u09b8\u09aa\u09cb\u09b0\u09cd\u099f \u0995\u09b0\u09be\u09b0 \u09ae\u09a4\u09cb \u0995\u09cb\u09a8\u09cb \u09ab\u09b2\u09be\u09ab\u09b2 \u09a8\u09c7\u0987 \u2014 Min/Max DL \u09ab\u09bf\u09b2\u09cd\u099f\u09be\u09b0 \u099a\u09c7\u0995 \u0995\u09b0\u09c1\u09a8\u0964",
 copy_title: "\u099f\u09be\u0987\u099f\u09c7\u09b2 \u0995\u09aa\u09bf \u0995\u09b0\u09c1\u09a8",
 copy_title_kw: "\u099f\u09be\u0987\u099f\u09c7\u09b2 + \u0995\u09bf\u0993\u09af\u09bc\u09be\u09b0\u09cd\u09a1 \u0995\u09aa\u09bf \u0995\u09b0\u09c1\u09a8",
@@ -3425,7 +3444,7 @@ filter_hideold: "\u09aa\u09c1\u09b0\u09a8\u09cb \u09b2\u09c1\u0995\u09be\u09a8 (
 filter_onlykw: "\u09b6\u09c1\u09a7\u09c1 \u0995\u09bf\u0993\u09af\u09bc\u09be\u09b0\u09cd\u09a1\u09b8\u09b9",
 group_by: "\u0995\u09cd\u09af\u09be\u099f\u09be\u0997\u09b0\u09bf \u0985\u09a8\u09c1\u09af\u09be\u09af\u09bc\u09c0 \u0997\u09cd\u09b0\u09c1\u09aa \u0995\u09b0\u09c1\u09a8",
 group_off: "\u0986\u09a8\u0997\u09cd\u09b0\u09c1\u09aa \u0995\u09b0\u09c1\u09a8",
-verdict: "{n}টি asset • সর্বোচ্চ download {top} • {rising}টির মাসিক গড় বেশি • গড় {avg}",
+verdict: "{n_assets} • সর্বোচ্চ download {top} • {rising}টির মাসিক গড় বেশি • গড় {avg}",
 badge_rising: "\u09ae\u09be\u09b8\u09bf\u0995 \u0997\u09a1\u09bc \u09ac\u09c7\u09b6\u09bf",
 badge_fresh: "Fresh",
 badge_old: "\u09aa\u09c1\u09b0\u09a8\u09cb",
@@ -3486,11 +3505,12 @@ fb_liked_by: "{n} \u099c\u09a8 \u09ac\u09cd\u09af\u09ac\u09b9\u09be\u09b0\u0995\
   img_vision_error: "\u099b\u09ac\u09bf \u09ac\u09bf\u09b6\u09cd\u09b2\u09c7\u09b7\u09a3 \u09ac\u09cd\u09af\u09b0\u09cd\u09a5 \u09b9\u09af\u09bc\u09c7\u099b\u09c7: ",
   img_colour_fallback: "\u09aa\u09b0\u09bf\u09ac\u09b0\u09cd\u09a4\u09c7 \u09b0\u0999-\u09ad\u09bf\u09a4\u09cd\u09a4\u09bf\u0995 \u09b6\u09ac\u09cd\u09a6 \u09a6\u09c7\u0996\u09be\u09a8\u09cb \u09b9\u099a\u09cd\u099b\u09c7\u0964",
   img_search_adv: "\u099b\u09ac\u09bf \u0985\u09a8\u09c1\u09b8\u09a8\u09cd\u09a7\u09be\u09a8 (\u0995\u09c0\u0993\u09af\u09bc\u09be\u09b0\u09cd\u09a1 \u09ae\u09bf\u09b2)",
-  img_multi_done: "{n}\u099f\u09bf \u0985\u09cd\u09af\u09be\u09b8\u09c7\u099f \u09aa\u09be\u0993\u09af\u09bc\u09be \u0997\u09c7\u099b\u09c7",
+  img_multi_done: "{n_assets} \u09aa\u09be\u0993\u09af\u09bc\u09be \u0997\u09c7\u099b\u09c7",
   pf_need_id: "\u0985\u09a8\u09c1\u0997\u09cd\u09b0\u09b9 \u0995\u09b0\u09c7 \u09aa\u09cd\u09b0\u09a5\u09ae\u09c7 \u098f\u0995\u099f\u09bf Contributor ID \u09b2\u09bf\u0996\u09c1\u09a8\u0964",
-  pf_confirm: "{n}\u099f\u09bf \u0985\u09cd\u09af\u09be\u09b8\u09c7\u099f\u09c7\u09b0 \u09b8\u09ae\u09cd\u09aa\u09c2\u09b0\u09cd\u09a3 \u09aa\u09cb\u09b0\u09cd\u099f\u09ab\u09cb\u09b2\u09bf\u0993 \u09b2\u09cb\u09a1 \u0995\u09b0\u09ac\u09c7\u09a8? \u0996\u09b0\u099a \u09aa\u09cd\u09b0\u09be\u09af\u09bc ${cost} Apify \u0995\u09cd\u09b0\u09c7\u09a1\u09bf\u099f\u0964 \u099a\u09be\u09b2\u09bf\u09af\u09bc\u09c7 \u09af\u09be\u09ac\u09c7\u09a8?",
-  pf_cost_note: "নির্বাচিত research engine অনুযায়ী {n}টি asset-এর আনুমানিক Apify usage {cost}। প্রকৃত খরচ actor এবং platform usage অনুযায়ী বদলাতে পারে।",
-  filter_hidden: "{n}\u099f\u09bf \u0985\u09cd\u09af\u09be\u09b8\u09c7\u099f \u0986\u09aa\u09a8\u09be\u09b0 \u09ac\u09b0\u09cd\u09a4\u09ae\u09be\u09a8 \u09ab\u09bf\u09b2\u09cd\u099f\u09be\u09b0\u09c7\u09b0 \u0995\u09be\u09b0\u09a3\u09c7 \u09b2\u09c1\u0995\u09be\u09a8\u09cb \u0986\u099b\u09c7\u0964",
+  pf_confirm: "{n_assets}\u09c7\u09b0 \u09b8\u09ae\u09cd\u09aa\u09c2\u09b0\u09cd\u09a3 \u09aa\u09cb\u09b0\u09cd\u099f\u09ab\u09cb\u09b2\u09bf\u0993 \u09b2\u09cb\u09a1 \u0995\u09b0\u09ac\u09c7\u09a8? \u0996\u09b0\u099a \u09aa\u09cd\u09b0\u09be\u09af\u09bc ${cost} Apify \u0995\u09cd\u09b0\u09c7\u09a1\u09bf\u099f\u0964 \u099a\u09be\u09b2\u09bf\u09af\u09bc\u09c7 \u09af\u09be\u09ac\u09c7\u09a8?",
+  pf_cost_note: "নির্বাচিত research engine অনুযায়ী {n_assets}-এর আনুমানিক Apify usage {cost}। প্রকৃত খরচ actor এবং platform usage অনুযায়ী বদলাতে পারে।",
+  filter_hidden_one: "1\u099f\u09bf \u0985\u09cd\u09af\u09be\u09b8\u09c7\u099f \u0986\u09aa\u09a8\u09be\u09b0 \u09ac\u09b0\u09cd\u09a4\u09ae\u09be\u09a8 \u09ab\u09bf\u09b2\u09cd\u099f\u09be\u09b0\u09c7\u09b0 \u0995\u09be\u09b0\u09a3\u09c7 \u09b2\u09c1\u0995\u09be\u09a8\u09cb \u0986\u099b\u09c7\u0964",
+  filter_hidden_many: "{n}\u099f\u09bf \u0985\u09cd\u09af\u09be\u09b8\u09c7\u099f \u0986\u09aa\u09a8\u09be\u09b0 \u09ac\u09b0\u09cd\u09a4\u09ae\u09be\u09a8 \u09ab\u09bf\u09b2\u09cd\u099f\u09be\u09b0\u09c7\u09b0 \u0995\u09be\u09b0\u09a3\u09c7 \u09b2\u09c1\u0995\u09be\u09a8\u09cb \u0986\u099b\u09c7\u0964",
   clear_filters: "\u09ab\u09bf\u09b2\u09cd\u099f\u09be\u09b0 \u09b8\u09be\u09ab \u0995\u09b0\u09c1\u09a8",
   fc_sort_type: "\u09b8\u09be\u099c\u09be\u09a8 \u0993 \u09a7\u09b0\u09a8",
   fc_refine: "\u09aa\u09b0\u09bf\u09ae\u09be\u09b0\u09cd\u099c\u09a8",
@@ -3500,7 +3520,9 @@ fb_liked_by: "{n} \u099c\u09a8 \u09ac\u09cd\u09af\u09ac\u09b9\u09be\u09b0\u0995\
   pf_none: "\u098f\u0987 \u0985\u09ac\u09a6\u09be\u09a8\u0995\u09be\u09b0\u09c0\u09b0 \u0995\u09cb\u09a8\u09cb \u0985\u09cd\u09af\u09be\u09b8\u09c7\u099f \u09aa\u09be\u0993\u09af\u09bc\u09be \u09af\u09be\u09af\u09bc\u09a8\u09bf\u0964",
   pf_stopped: "\u09aa\u09cb\u09b0\u09cd\u099f\u09ab\u09cb\u09b2\u09bf\u0993 \u09b2\u09cb\u09a1 \u09ac\u09a8\u09cd\u09a7 \u0995\u09b0\u09be \u09b9\u09af\u09bc\u09c7\u099b\u09c7 \u2014 \u0986\u0997\u09c7\u09b0 \u09ab\u09b2\u09be\u09ab\u09b2 \u09ab\u09bf\u09b0\u09bf\u09af\u09bc\u09c7 \u09a6\u09c7\u0993\u09af\u09bc\u09be \u09b9\u09af\u09bc\u09c7\u099b\u09c7\u0964",
   pf_fresh: "\u09a8\u09a4\u09c1\u09a8 (<\u09ec \u09ae\u09be\u09b8): {n}",
+  pf_fresh_label: "\u09a8\u09a4\u09c1\u09a8 (<\u09ec \u09ae\u09be\u09b8)",
   pf_old: "\u09aa\u09c1\u09b0\u09a8\u09cb (\u09e8+ \u09ac\u099b\u09b0): {n}",
+  pf_old_label: "\u09aa\u09c1\u09b0\u09a8\u09cb (\u09e8+ \u09ac\u099b\u09b0)",
   fb_ratings: "\u09b0\u09c7\u099f\u09bf\u0982",
   ab_thanks: "\u09a7\u09a8\u09cd\u09af\u09ac\u09be\u09a6! \u09ac\u09bf\u099c\u09cd\u099e\u09be\u09aa\u09a8 \u09ac\u09a8\u09cd\u09a7 \u09b9\u09af\u09bc\u09c7\u099b\u09c7 \u2014 \u0986\u09aa\u09a8\u09be\u09b0 \u09b8\u09be\u09aa\u09cb\u09b0\u09cd\u099f\u09c7\u0987 StockLensa \u09ab\u09cd\u09b0\u09bf \u09a5\u09be\u0995\u09ac\u09c7\u0964",
   ab_still_on: "\u0985\u09cd\u09af\u09be\u09a1 \u09ac\u09cd\u09b2\u0995\u09be\u09b0 \u098f\u0996\u09a8\u0993 \u099a\u09be\u09b2\u09c1 \u0986\u099b\u09c7 \u2014 \u0985\u09a8\u09c1\u0997\u09cd\u09b0\u09b9 \u0995\u09b0\u09c7 \u09ac\u09a8\u09cd\u09a7 \u0995\u09b0\u09c7 \u0986\u09ac\u09be\u09b0 \u099a\u09c7\u09b7\u09cd\u099f\u09be \u0995\u09b0\u09c1\u09a8\u0964",
@@ -3633,7 +3655,8 @@ m_asset_notfound: "\u0985\u09cd\u09af\u09be\u09b8\u09c7\u099f \u09aa\u09be\u0993
 m_sim_no_kw: "\u098f\u0987 \u0985\u09cd\u09af\u09be\u09b8\u09c7\u099f\u09c7\u09b0 \u0995\u09cb\u09a8\u09cb \u0995\u09c0\u0993\u09df\u09be\u09b0\u09cd\u09a1 \u09a8\u09c7\u0987 \u2014 \u098f\u0995\u0987 \u09a7\u09b0\u09a8\u09c7\u09b0 \u0985\u09a8\u09c1\u09b8\u09a8\u09cd\u09a7\u09be\u09a8 \u09b8\u09ae\u09cd\u09ad\u09ac \u09a8\u09df\u0964",
 m_sim_none: "\u098f\u0987 \u09a8\u09ae\u09c1\u09a8\u09be\u09df \u098f\u09b0 \u09ae\u09a4\u09cb \u0986\u09b0 \u0995\u09cb\u09a8\u09cb \u0985\u09cd\u09af\u09be\u09b8\u09c7\u099f \u09aa\u09be\u0993\u09df\u09be \u09af\u09be\u09df\u09a8\u09bf \u2014 \u09b2\u09be\u0987\u09ad \u098f\u0995\u0987 \u09a7\u09b0\u09a8\u09c7\u09b0 \u0985\u09a8\u09c1\u09b8\u09a8\u09cd\u09a7\u09be\u09a8\u09c7\u09b0 \u099c\u09a8\u09cd\u09af API \u0995\u09c0 \u09af\u09cb\u0997 \u0995\u09b0\u09c1\u09a8\u0964",
 m_sim_found: "\u098f\u0995\u0987 \u09a7\u09b0\u09a8\u09c7\u09b0 \u0985\u09cd\u09af\u09be\u09b8\u09c7\u099f \u09aa\u09be\u0993\u09df\u09be \u0997\u09c7\u099b\u09c7 \u2014 Demo/\u09b8\u09cd\u09a5\u09be\u09a8\u09c0\u09df \u09a1\u09c7\u099f\u09be \u09a5\u09c7\u0995\u09c7 (\u0995\u09c0 \u099b\u09be\u09dc\u09be)\u0964 \u09b2\u09be\u0987\u09ad \u09ab\u09b2\u09be\u09ab\u09b2\u09c7\u09b0 \u099c\u09a8\u09cd\u09af API \u0995\u09c0 \u09a6\u09bf\u09df\u09c7 \u0985\u09a8\u09c1\u09b8\u09a8\u09cd\u09a7\u09be\u09a8 \u0995\u09b0\u09c1\u09a8\u0964",
-m_sim_found_n: "{n}\u099f\u09bf \u098f\u0995\u0987 \u09a7\u09b0\u09a8\u09c7\u09b0 \u0985\u09cd\u09af\u09be\u09b8\u09c7\u099f \u09aa\u09be\u0993\u09df\u09be \u0997\u09c7\u099b\u09c7 (Demo/local)\u0964",
+m_sim_found_n_one: "1\u099f\u09bf \u098f\u0995\u0987 \u09a7\u09b0\u09a8\u09c7\u09b0 \u0985\u09cd\u09af\u09be\u09b8\u09c7\u099f \u09aa\u09be\u0993\u09df\u09be \u0997\u09c7\u099b\u09c7 (Demo/local)\u0964",
+  m_sim_found_n_many: "{n}\u099f\u09bf \u098f\u0995\u0987 \u09a7\u09b0\u09a8\u09c7\u09b0 \u0985\u09cd\u09af\u09be\u09b8\u09c7\u099f \u09aa\u09be\u0993\u09df\u09be \u0997\u09c7\u099b\u09c7 (Demo/local)\u0964",
 m_sim_running: "\u098f\u0995\u0987 \u09a7\u09b0\u09a8\u09c7\u09b0 \u0985\u09a8\u09c1\u09b8\u09a8\u09cd\u09a7\u09be\u09a8 \u099a\u09b2\u099b\u09c7: \"{q}\"",
 m_pf_full_done: "\u09b8\u09ae\u09cd\u09aa\u09a8\u09cd\u09a8 \u2014 \u09b8\u09ae\u09cd\u09aa\u09c2\u09b0\u09cd\u09a3 \u09aa\u09cb\u09b0\u09cd\u09a5\u09ab\u09cb\u09b2\u09bf\u0993 \u09aa\u09cd\u09b0\u09b8\u09cd\u09a4\u09c1\u09a4\u0964",
 m_pf_done: "\u09b8\u09ae\u09cd\u09aa\u09a8\u09cd\u09a8 \u2014 \u09aa\u09cb\u09b0\u09cd\u09a5\u09ab\u09cb\u09b2\u09bf\u0993 \u09aa\u09cd\u09b0\u09b8\u09cd\u09a4\u09c1\u09a4\u0964",
@@ -3743,12 +3766,14 @@ foot_psl: "PrinceStockLab",
   ai_ai: "AI \u09a6\u09bf\u09af\u09bc\u09c7 \u09a4\u09c8\u09b0\u09bf",
   ai_trad: "\u099f\u09cd\u09b0\u09cd\u09af\u09be\u09a1\u09bf\u09b6\u09a8\u09be\u09b2",
   ai_unknown: "\u0985\u099c\u09be\u09a8\u09be \u09ab\u09cd\u09b2\u09cd\u09af\u09be\u0997",
-  ai_assets: "\u099f\u09bf asset",
+  asset_one: "\u099f\u09bf asset",
+  asset_many: "\u099f\u09bf asset",
   ai_sentence_mixed: "\u098f\u0987 \u09a8\u09ae\u09c1\u09a8\u09be\u09af\u09bc AI-\u09a4\u09c8\u09b0\u09bf asset {p}%; \u099f\u09cd\u09b0\u09cd\u09af\u09be\u09a1\u09bf\u09b6\u09a8\u09be\u09b2 asset \u098f\u09b0 {d}% \u09a1\u09be\u0989\u09a8\u09b2\u09cb\u09a1 \u0986\u09a8\u09c7\u0964",
   ai_sentence_trad: "\u098f\u0987 \u09a8\u09ae\u09c1\u09a8\u09be\u09af\u09bc \u0995\u09cb\u09a8\u09cb AI-\u09ab\u09cd\u09b2\u09cd\u09af\u09be\u0997\u09af\u09c1\u0995\u09cd\u09a4 asset \u09a8\u09c7\u0987 \u2014 \u09aa\u09cd\u09b0\u09a4\u09bf\u099f\u09bf \u09ab\u09cd\u09b2\u09cd\u09af\u09be\u0997\u09af\u09c1\u0995\u09cd\u09a4 asset \u099f\u09cd\u09b0\u09cd\u09af\u09be\u09a1\u09bf\u09b6\u09a8\u09be\u09b2\u0964",
   ai_sentence_unknown: "\u098f\u0987 \u09a8\u09ae\u09c1\u09a8\u09be\u09b0 \u0995\u09cb\u09a8\u09cb asset-\u098f AI \u09ab\u09cd\u09b2\u09cd\u09af\u09be\u0997 \u09a8\u09c7\u0987, \u09a4\u09be\u0987 AI \u09ad\u09be\u0997 \u09a6\u09c7\u0996\u09be\u09a8\u09cb \u09af\u09be\u099a\u09cd\u099b\u09c7 \u09a8\u09be\u0964",
   contrib_title: "\u098f\u0987 \u09ab\u09b2\u09be\u09ab\u09b2\u09c7\u09b0 \u0995\u09a8\u09cd\u099f\u09cd\u09b0\u09bf\u09ac\u09bf\u0989\u099f\u09b0\u09b0\u09be",
-  contrib_count: "\u098f\u0987 \u09a8\u09ae\u09c1\u09a8\u09be\u09af\u09bc {n} \u099c\u09a8 \u0995\u09a8\u09cd\u099f\u09cd\u09b0\u09bf\u09ac\u09bf\u0989\u099f\u09b0",
+  contrib_count_one: "\u098f\u0987 \u09a8\u09ae\u09c1\u09a8\u09be\u09af\u09bc 1 \u099c\u09a8 \u0995\u09a8\u09cd\u099f\u09cd\u09b0\u09bf\u09ac\u09bf\u0989\u099f\u09b0",
+  contrib_count_many: "\u098f\u0987 \u09a8\u09ae\u09c1\u09a8\u09be\u09af\u09bc {n} \u099c\u09a8 \u0995\u09a8\u09cd\u099f\u09cd\u09b0\u09bf\u09ac\u09bf\u0989\u099f\u09b0",
   contrib_more: "+ \u0986\u09b0\u09cb {n} \u099c\u09a8",
   copy_id: "ID \u0995\u09aa\u09bf \u0995\u09b0\u09c1\u09a8",
   copy_id_done: "Asset ID \u0995\u09aa\u09bf \u09b9\u09af\u09af\u09c7\u099b\u09c7\u0964",
@@ -4209,7 +4234,7 @@ stat_median: "Typical",
 stat_zero: "Zero Downloads",
 stat_top: "Top Asset",
 res_for: "Results for \"{label}\"",
-res_found: "Found {n} assets for \"{label}\"",
+res_found: "Found {n_assets} for \"{label}\"",
 res_count: "{shown} shown \u2022 {total} in sample",
 prog_searching: "Results dhoondh rahe hain: \"{q}\"",
 prog_contrib: "Contributor portfolio load ho raha hai\u2026",
@@ -4229,7 +4254,8 @@ ad_next_n: "Next ad after {n} searches",
 ad_time: "Ad time!",
 ad_pro: "Pro \u2014 ad-free",
 export_btn: "Export",
-export_count: "{n} filtered assets export karein",
+export_count_one: "1 filtered asset export karein",
+  export_count_many: "{n} filtered assets export karein",
 export_empty: "Export ke liye results nahi hain \u2014 Min/Max DL filter check karein.",
 copy_title: "Title copy karein",
 copy_title_kw: "Title + keywords copy karein",
@@ -4266,7 +4292,7 @@ filter_hideold: "Purane chhupayein (2+ saal)",
 filter_onlykw: "Sirf keywords wale",
 group_by: "Category ke hisaab se group karein",
 group_off: "Ungroup karein",
-verdict: "{n} assets \u2022 top download {top} \u2022 {rising} ka monthly average zyada \u2022 avg {avg}",
+verdict: "{n_assets} \u2022 top download {top} \u2022 {rising} ka monthly average zyada \u2022 avg {avg}",
 badge_rising: "High monthly average",
 badge_fresh: "Fresh",
 badge_old: "Purana",
@@ -4327,11 +4353,12 @@ fb_liked_by: "{n} users ne like kiya",
   img_vision_error: "Image analysis fail ho gayi: ",
   img_colour_fallback: "Colour-based terms dikhaye ja rahe hain.",
   img_search_adv: "Image search (keyword match)",
-  img_multi_done: "{n} assets mile",
+  img_multi_done: "{n_assets} mile",
   pf_need_id: "Pehle Contributor ID likho.",
-  pf_confirm: "{n} assets ka full portfolio load karein? Cost taqreeban ${cost} Apify credit. Continue karein?",
-  pf_cost_note: "{n} assets ke liye selected research engine par taqreeban {cost} Apify usage. Asal kharch actor aur platform usage ke mutabiq badal sakta hai.",
-  filter_hidden: "{n} assets aap ke current filters ki wajah se chhupay huay hain.",
+  pf_confirm: "{n_assets} ka full portfolio load karein? Cost taqreeban ${cost} Apify credit. Continue karein?",
+  pf_cost_note: "{n_assets} ke liye selected research engine par taqreeban {cost} Apify usage. Asal kharch actor aur platform usage ke mutabiq badal sakta hai.",
+  filter_hidden_one: "1 asset aap ke current filters ki wajah se chhupa hua hai.",
+  filter_hidden_many: "{n} assets aap ke current filters ki wajah se chhupay huay hain.",
   clear_filters: "Filters clear karein",
   fc_sort_type: "Sort & Type",
   fc_refine: "Refine",
@@ -4341,7 +4368,9 @@ fb_liked_by: "{n} users ne like kiya",
   pf_none: "Is contributor ka koi asset nahi mila.",
   pf_stopped: "Portfolio load rok diya gaya \u2014 pichle results wapas dikha diye hain.",
   pf_fresh: "Fresh (<6 mahine): {n}",
+  pf_fresh_label: "Fresh (<6 mahine)",
   pf_old: "Old (2+ saal): {n}",
+  pf_old_label: "Old (2+ saal)",
   fb_ratings: "ratings",
   ab_thanks: "Shukriya! Ads ab band hain \u2014 aap ke support se hi StockLensa free rehta hai.",
   ab_still_on: "Adblocker abhi bhi on hai \u2014 please off kar ke dobara try karein.",
@@ -4474,7 +4503,8 @@ m_asset_notfound: "Asset nahi mila.",
 m_sim_no_kw: "Is asset ke keywords nahi mile \u2014 similar search nahi ho sakti.",
 m_sim_none: "Is sample mein is jaisa koi aur asset nahi mila \u2014 live similar search ke liye API key add karein.",
 m_sim_found: "Similar assets mil gaye \u2014 Demo/local data se (bina key ke). Live ke liye API key se search hogi.",
-m_sim_found_n: "{n} similar assets mile (Demo/local).",
+m_sim_found_n_one: "1 similar asset mila (Demo/local).",
+  m_sim_found_n_many: "{n} similar assets mile (Demo/local).",
 m_sim_running: "Similar search chal rahi hai: \"{q}\"",
 m_pf_full_done: "Done \u2014 full portfolio ready hai.",
 m_pf_done: "Done \u2014 portfolio ready hai.",
@@ -4584,12 +4614,14 @@ foot_psl: "PrinceStockLab",
   ai_ai: "AI se banaya gaya",
   ai_trad: "Traditional",
   ai_unknown: "Flag maloom nahi",
-  ai_assets: "assets",
+  asset_one: "asset",
+  asset_many: "assets",
   ai_sentence_mixed: "Is sample mein AI se bane assets {p}% hain; traditional assets is ke downloads ka {d}% late hain.",
   ai_sentence_trad: "Is sample mein koi AI-flagged asset nahi \u2014 har flagged asset traditional hai.",
   ai_sentence_unknown: "Is sample ke kisi asset par AI flag nahi hai, is liye AI split nahi dikhaya ja sakta.",
   contrib_title: "Is search ke contributors",
-  contrib_count: "Is sample mein {n} contributors",
+  contrib_count_one: "Is sample mein 1 contributor",
+  contrib_count_many: "Is sample mein {n} contributors",
   contrib_more: "+ {n} aur",
   copy_id: "ID copy karein",
   copy_id_done: "Asset ID copy ho gaya.",
@@ -5053,6 +5085,8 @@ function normalizeActorItem(it,fb,engineId){
 function initEngineCompatibility(){var sel=document.getElementById('maxItems');if(sel)sel.addEventListener('change',function(){updateCost();renderEngineSettings();updateCreditEstimate()});var ids=document.getElementById('ids');if(ids)ids.addEventListener('input',function(){if(mode==='assets'){updateCost();updateCreditEstimate()}});}
 
 function t(key){var d=I18N[lang]||I18N.en;if(d[key]!=null)return d[key];if(I18N.en[key]!=null)return I18N.en[key];return key}
+function nAssets(n){n=Number(n)||0;return n+' '+(n===1?t('asset_one'):t('asset_many'))}
+function pickCount(oneKey,manyKey,n){n=Number(n)||0;return n===1?t(oneKey):t(manyKey).replace('{n}',n)}
 function decodeEntities(str){return String(str||'').replace(/&#(\d+);/g,function(m,d){return String.fromCharCode(+d)}).replace(/&#x([0-9a-fA-F]+);/g,function(m,h){return String.fromCharCode(parseInt(h,16))}).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'")}
 function setI18nText(el,txt){
   txt=decodeEntities(txt);
@@ -5274,7 +5308,7 @@ function toggleSave(id){var removing=saved.indexOf(id)>-1;if(removing)saved=save
 function showSaved(){if(!saved.length)return toast(t('m_saved_empty'));var items=[];try{items=JSON.parse(localStorage.getItem('stockpulse_saved_items')||'[]')}catch(e){}items=items.filter(function(r){return saved.indexOf(r.id)>-1});if(!items.length)return toast(t('m_saved_notfound'));/* Return-path fix: pehle ye function portfolioReturn ko null karke current ko overwrite kar deta tha \u2014 pichli search hamesha ke liye kho jati thi aur Saved se wapas jaane ka koi rasta nahi tha. Ab Saved khulne se pehle maujooda view (results + label + portfolio state) ka snapshot savedReturn mein mehfooz kar lo; Back usi snapshot ko restore karega. Agar snapshot pehle se hai (Saved dobara khola, ya Saved ke andar se similar/portfolio ka chakkar) to asal snapshot na badlo. */if(!savedReturn&&current.length&&currentLabel!=='Saved Assets')savedReturn={items:current.slice(),label:currentLabel,info:portfolioInfo,ret:portfolioReturn};portfolioInfo=null;portfolioReturn=null;current=items;currentLabel='Saved Assets';render();document.getElementById('results').scrollIntoView({behavior:'smooth'})}
 function clearSaved(){if(!saved.length)return toast(t('m_saved_empty'));if(!confirm(t('m_saved_clear_confirm').replace('{n}',saved.length)))return;saved=[];try{localStorage.setItem('stockpulse_saved',JSON.stringify(saved));localStorage.setItem('stockpulse_saved_items','[]')}catch(e){}if(savedReturn){backFromSaved()}else{current=[];render()}toast(t('m_saved_cleared'));}
 function backFromSaved(){if(!savedReturn)return;current=savedReturn.items;currentLabel=savedReturn.label;portfolioInfo=savedReturn.info||null;portfolioReturn=savedReturn.ret||null;savedReturn=null;render();window.scrollTo({top:0,behavior:'smooth'})}
-function findSimilarById(id){var r=null;current.forEach(function(x){if(x.id===id)r=x});if(!r)return toast(t('m_asset_notfound'));var kws=(r.keywords||[]).filter(function(k){return k&&String(k).length>2}).slice(0,3).map(String);if(!kws.length)return toast(t('m_sim_no_kw'));if(!getKey()){var pool=[];var seen={};current.concat(DEMO).forEach(function(x){if(x.id!==id&&!seen[x.id]){seen[x.id]=1;pool.push(x)}});var scored=pool.map(function(x){var hay=((x.keywords||[]).join(' ')+' '+(x.title||'')).toLowerCase();var s=0;kws.forEach(function(k){if(hay.indexOf(k.toLowerCase())>-1)s++});return{x:x,s:s}}).filter(function(o){return o.s>0}).sort(function(a,b){return b.s-a.s||b.x.downloads-a.x.downloads});if(!scored.length)return toast(t('m_sim_none'));/* Return target sirf tab save karo jab pehle se koi na ho \u2014 warna nested Find Similar (ya portfolio ke andar se similar) asal pichle results ko overwrite kar dega aur Back galat jagah le jayega. */if(!portfolioReturn)portfolioReturn={items:current.slice(),label:currentLabel};portfolioInfo=null;current=scored.map(function(o){return o.x});currentLabel='Similar to: '+(r.title||id).slice(0,60);setProg(t('m_sim_found'),100);render();toast(t('m_sim_found_n').replace('{n}',scored.length));window.scrollTo({top:0,behavior:'smooth'});return}var kw=kws.join(' ');document.getElementById('q').value=kw;setMode('keyword');toast(t('m_sim_running').replace('{q}',kw));runSearch()}
+function findSimilarById(id){var r=null;current.forEach(function(x){if(x.id===id)r=x});if(!r)return toast(t('m_asset_notfound'));var kws=(r.keywords||[]).filter(function(k){return k&&String(k).length>2}).slice(0,3).map(String);if(!kws.length)return toast(t('m_sim_no_kw'));if(!getKey()){var pool=[];var seen={};current.concat(DEMO).forEach(function(x){if(x.id!==id&&!seen[x.id]){seen[x.id]=1;pool.push(x)}});var scored=pool.map(function(x){var hay=((x.keywords||[]).join(' ')+' '+(x.title||'')).toLowerCase();var s=0;kws.forEach(function(k){if(hay.indexOf(k.toLowerCase())>-1)s++});return{x:x,s:s}}).filter(function(o){return o.s>0}).sort(function(a,b){return b.s-a.s||b.x.downloads-a.x.downloads});if(!scored.length)return toast(t('m_sim_none'));/* Return target sirf tab save karo jab pehle se koi na ho \u2014 warna nested Find Similar (ya portfolio ke andar se similar) asal pichle results ko overwrite kar dega aur Back galat jagah le jayega. */if(!portfolioReturn)portfolioReturn={items:current.slice(),label:currentLabel};portfolioInfo=null;current=scored.map(function(o){return o.x});currentLabel='Similar to: '+(r.title||id).slice(0,60);setProg(t('m_sim_found'),100);render();toast(pickCount('m_sim_found_n_one','m_sim_found_n_many',scored.length));window.scrollTo({top:0,behavior:'smooth'});return}var kw=kws.join(' ');document.getElementById('q').value=kw;setMode('keyword');toast(t('m_sim_running').replace('{q}',kw));runSearch()}
 function showAllKw(id,btn){var r=null;current.forEach(function(x){if(x.id===id)r=x});if(!r)return;var el=document.getElementById('kwc-'+id);if(!el)return;var kws=r.keywords||[];if(!kws.length)return;if(el.getAttribute('data-expanded')==='1'){el.innerHTML=kwChips(r);el.removeAttribute('data-expanded')}else{el.innerHTML=kws.map(function(k){return '<span class="kwchip">'+esc(k)+'</span>'}).join('')+'<button class="kwchip more" type="button" onclick="showAllKw(\''+jesc(r.id)+'\',this)">Show less</button>';el.setAttribute('data-expanded','1')}}
 function searchTerm(q){document.getElementById('q').value=q;setMode('keyword');runSearch()}
 function loadFullPortfolio(){
@@ -5282,7 +5316,7 @@ function loadFullPortfolio(){
   if(!id)return toast(t('pf_need_id'));
   var size=parseInt(document.getElementById('pfSize').value,10)||1000;
   var ce=costFor(getResearchEngine(),size,'search');var cost=ce?ce.cost.toFixed(3):'—';
-  if(!confirm(t('pf_confirm').replace('{n}',size).replace('{cost}',cost)))return;
+  if(!confirm(t('pf_confirm').replace('{n_assets}',nAssets(size)).replace('{cost}',cost)))return;
   if(!getKey()){openKeyPanel();return toast(t('key_needed'))}
   resetAllFilters();
   if(!portfolioReturn)portfolioReturn={items:current.slice(),label:currentLabel};
@@ -5307,7 +5341,7 @@ function loadFullPortfolio(){
     toast(t('toast_portfolio_fail')+' '+e.message);if(portfolioReturn){current=portfolioReturn.items;currentLabel=portfolioReturn.label}portfolioInfo=null;portfolioReturn=null;render();
   });
 }
-function updatePfCostNote(){var el=document.getElementById('pfCostNote');if(!el)return;var sel=document.getElementById('pfSize');var size=sel?parseInt(sel.value,10):1000;var ce=estimateSearchRun(size);el.textContent=t('pf_cost_note').replace('{n}',size).replace('{cost}',ce?formatUsd(ce.cost)+(ce.usageExtra?' + usage':''):'—')}
+function updatePfCostNote(){var el=document.getElementById('pfCostNote');if(!el)return;var sel=document.getElementById('pfSize');var size=sel?parseInt(sel.value,10):1000;var ce=estimateSearchRun(size);el.textContent=t('pf_cost_note').replace('{n_assets}',nAssets(size)).replace('{cost}',ce?formatUsd(ce.cost)+(ce.usageExtra?' + usage':''):'—')}
 function viewPortfolio(id,name){
   if(runActive)return toast(t('toast_search_running'));
   id=String(id||'');if(!id)return toast(t('m_no_creator_id'));
@@ -5380,7 +5414,7 @@ else if(fmt==='txt'){var lines=list.map(function(r){return (r.title||'(No title)
 else{function q(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}var rows=[['assetId','title','url','uploadDate','downloads','downloadsPerMonth','performanceScore','category','creator','creatorId','keywords'].join(',')];list.forEach(function(r){rows.push([r.id,r.title,assetUrl(r),r.upload,(r.hasDownloads===false?'':r.downloads),(r.hasDownloads===false?'':perMonth(r).toFixed(1)),(r.hasDownloads===false?'':perf(r)),r.category,r.creator,r.creatorId,(r.keywords||[]).join(' ')].map(q).join(','))});downloadBlob(rows.join('\n'),'text/csv',name)}
 toast(t('m_export_done').replace('{f}',fmt.toUpperCase()).replace('{n}',list.length))}
 function exportCSV(){exportResults()}
-function updateExportCount(){var el=document.getElementById('exportCount');if(!el)return;if(!current.length){el.textContent='';return}var n=visibleList().length;el.textContent=t('export_count').replace('{n}',n)}
+function updateExportCount(){var el=document.getElementById('exportCount');if(!el)return;if(!current.length){el.textContent='';return}var n=visibleList().length;el.textContent=pickCount('export_count_one','export_count_many',n)}
 (function(){try{var hasList=!!localStorage.getItem('stockpulse_keys');var single=localStorage.getItem('stockpulse_key');if(!hasList&&single){localStorage.setItem('stockpulse_keys',JSON.stringify([{k:single,label:'Key 1'}]))}}catch(e){}})();
 function cardHtmlFor(r,ix){
     var isSaved=saved.indexOf(r.id)>-1;
@@ -5518,13 +5552,13 @@ function aiSplitOf(list){var ai=0,trad=0,unk=0,aiDl=0,tradDl=0,unkDl=0;list.forE
 function renderAiVsBox(list){var box=document.getElementById('aiVsBox');if(!box)return;var n=list.length;if(!n){box.innerHTML='';return}var s=aiSplitOf(list);var totDl=s.aiDl+s.tradDl+s.unkDl;function pct(x){return n?Math.round(x/n*100):0}function dlPct(x){return totDl?Math.round(x/totDl*100):0}
 var rows=[['ai',t('ai_ai'),s.ai,pct(s.ai),s.aiDl,dlPct(s.aiDl)],['trad',t('ai_trad'),s.trad,pct(s.trad),s.tradDl,dlPct(s.tradDl)],['unk',t('ai_unknown'),s.unk,pct(s.unk),s.unkDl,dlPct(s.unkDl)]];
 var h='<div class="ai-bar" role="img" aria-label="'+esc(t('ai_title'))+'"><i class="ai-seg-ai" style="width:'+pct(s.ai)+'%"></i><i class="ai-seg-trad" style="width:'+pct(s.trad)+'%"></i><i class="ai-seg-unk" style="width:'+pct(s.unk)+'%"></i></div>';
-h+=rows.map(function(rw){return '<div class="ai-row"><span class="ai-dot '+rw[0]+'"></span><b>'+esc(rw[1])+'</b><span class="muted">'+rw[2]+' '+esc(t('ai_assets'))+' \u00b7 '+rw[3]+'% \u00b7 '+rw[4].toLocaleString()+' '+esc(t('card_downloads'))+' ('+rw[5]+'%)</span></div>'}).join('');
+h+=rows.map(function(rw){return '<div class="ai-row"><span class="ai-dot '+rw[0]+'"></span><b>'+esc(rw[1])+'</b><span class="muted">'+esc(nAssets(rw[2]))+' \u00b7 '+rw[3]+'% \u00b7 '+rw[4].toLocaleString()+' '+esc(t('card_downloads'))+' ('+rw[5]+'%)</span></div>'}).join('');
 var sen='';if(s.ai===0&&s.trad===0)sen=t('ai_sentence_unknown');else if(s.ai===0)sen=t('ai_sentence_trad');else sen=t('ai_sentence_mixed').replace('{p}',pct(s.ai)).replace('{d}',dlPct(s.tradDl));
 h+='<p class="muted small" style="margin:8px 0 0">'+esc(sen)+'</p>';box.innerHTML=h}
 function renderContribBox(list){var box=document.getElementById('contribBox');if(!box)return;var map={},order=[];list.forEach(function(r){var id=String(r.creatorId||'');var name=String(r.creator||'').trim();if(!name&&!id)return;var key=id||('name:'+name);if(!map[key]){map[key]={id:id,name:name||id,n:0};order.push(map[key])}map[key].n++});order.sort(function(a,b){return b.n-a.n});var total=order.length;var top=order;
-var h=top.length?'<div class="contrib-list">'+top.map(function(c){return '<div class="contrib-row"><span class="cname">'+esc(c.name)+'</span><span class="muted">'+c.n+' '+esc(t('ai_assets'))+'</span>'+(c.id?'<button class="vpill" type="button" onclick="viewPortfolio(\''+jesc(c.id)+'\',\''+jesc(c.name)+'\')">'+esc(t('card_viewpf'))+'</button>':'')+'</div>'}).join('')+'</div>':'<p class="muted small">'+esc(t('m_no_creator_id'))+'</p>';
-h+='<p class="muted small" style="margin:8px 0 0">'+esc(t('contrib_count').replace('{n}',total))+'</p>';box.innerHTML=h}
-function renderSearchMeta(list){var host=document.getElementById('slSearchMeta');if(!host)return;if(!list.length){host.innerHTML='';return}try{if(window.SLMeta&&typeof SLMeta.renderInsight==='function')SLMeta.renderInsight(host,list,{hideActions:true})}catch(e){}}
+var h=top.length?'<div class="contrib-list">'+top.map(function(c){return '<div class="contrib-row"><span class="cname">'+esc(c.name)+'</span><span class="muted">'+esc(nAssets(c.n))+'</span>'+(c.id?'<button class="vpill" type="button" onclick="viewPortfolio(\''+jesc(c.id)+'\',\''+jesc(c.name)+'\')">'+esc(t('card_viewpf'))+'</button>':'')+'</div>'}).join('')+'</div>':'<p class="muted small">'+esc(t('m_no_creator_id'))+'</p>';
+h+='<p class="muted small" style="margin:8px 0 0">'+esc(pickCount('contrib_count_one','contrib_count_many',total))+'</p>';box.innerHTML=h}
+function renderSearchMeta(list){var host=document.getElementById('slSearchMeta');if(!host)return;if(!list.length){host.innerHTML='';return}try{if(window.SLMeta&&typeof SLMeta.renderInsight==='function')SLMeta.renderInsight(host,list,{hideActions:true,hideTopKeywords:true})}catch(e){}}
 /* ===== v2.5: Metadata Checker ===== */
 function analyzeMetadata(){
   var title=(document.getElementById('metaTitle').value||'').trim();

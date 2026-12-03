@@ -101,7 +101,7 @@
       libraryFilters: 'Library filters narrow the shared pool by file type, category, demand or upload date. Filters apply to the pool sample, not to all of Adobe Stock.',
       selection: 'Tick the checkbox on a card to select it. Your selection stays selected when you change pages, so you can export a whole set at once.',
       exports: 'Exports download the selected assets\u2019 metadata as CSV, JSON or TXT. The same data is available in all three formats.',
-      metadataInsight: 'Metadata Insight is computed from the assets currently on screen: title length range, keyword count range and the most repeated keywords. It is labelled From current output.',
+      metadataInsight: 'Metadata Insight is computed from the assets currently on screen: title length range, keyword count range and the most repeated keywords.',
       aiHandoff: 'Generate AI Prompt builds a ready prompt from this session\u2019s metadata rules. Copy it, attach the exported file, and paste both into another AI to generate metadata.',
       creativeStudio: 'Lensa Creative Studio creates three original concepts from one reference asset, then a production prompt for the one you pick. It blocks religious events, faces, hands and readable text.',
       ads: 'Ads keep StockLensa free. They never block search, never play sound automatically, and never cover the search bar or results.'
@@ -144,7 +144,7 @@
       libraryFilters: 'Library filters shared pool ko file type, category, demand ya upload date se narrow karte hain. Filters pool sample par lagte hain, pooray Adobe Stock par nahi.',
       selection: 'Card par checkbox tick karke select karein. Page badalne par bhi selection rehti hai, taake aap poora set ek saath export kar sakein.',
       exports: 'Exports selected assets ka metadata CSV, JSON ya TXT mein download karte hain. Wahi data teenon formats mein milta hai.',
-      metadataInsight: 'Metadata Insight screen par mojood assets se compute hota hai: title length range, keyword count range aur sab se zyada repeated keywords. Is par From current output likha hota hai.',
+      metadataInsight: 'Metadata Insight screen par mojood assets se compute hota hai: title length range, keyword count range aur sab se zyada repeated keywords.',
       aiHandoff: 'Generate AI Prompt is session ke metadata rules se ready prompt banata hai. Copy karein, exported file attach karein, aur dono ko doosri AI mein paste karein taake metadata generate ho.',
       creativeStudio: 'Lensa Creative Studio ek reference asset se teen original concepts banata hai, phir aapki pasand ke liye production prompt. Ye religious events, faces, hands aur readable text ko block karta hai.',
       ads: 'Ads ki wajah se StockLensa free hai. Ye search ko block nahi karte, khud sound nahi bajate, aur search bar ya results ko cover nahi karte.'
@@ -187,7 +187,7 @@
       libraryFilters: 'লাইব্রেরি ফিল্টার শেয়ার করা পুলকে ফাইল টাইপ, ক্যাটাগরি, চাহিদা বা আপলোডের তারিখ দিয়ে সংকীর্ণ করে। ফিল্টার পুলের নমুনায় প্রযোজ্য, পুরো Adobe Stock-এ নয়।',
       selection: 'কার্ডের চেকবক্সে টিক দিয়ে সেটি নির্বাচন করুন। পাতা বদলালেও নির্বাচন থাকে, তাই পুরো সেট একসঙ্গে এক্সপোর্ট করা যায়।',
       exports: 'এক্সপোর্ট নির্বাচিত অ্যাসেটের মেটাডেটা CSV, JSON বা TXT হিসেবে ডাউনলোড করে। একই ডেটা তিনটি ফরম্যাটেই পাওয়া যায়।',
-      metadataInsight: 'মেটাডেটা ইনসাইট বর্তমানে পর্দায় থাকা অ্যাসেট থেকে গণনা করা হয়: টাইটেলের দৈর্ঘ্যের পরিসর, কীওয়ার্ড সংখ্যার পরিসর এবং সবচেয়ে বেশি পুনরাবৃত্ত কীওয়ার্ড। এতে From current output লেখা থাকে।',
+      metadataInsight: 'মেটাডেটা ইনসাইট বর্তমানে পর্দায় থাকা অ্যাসেট থেকে গণনা করা হয়: টাইটেলের দৈর্ঘ্যের পরিসর, কীওয়ার্ড সংখ্যার পরিসর এবং সবচেয়ে বেশি পুনরাবৃত্ত কীওয়ার্ড।',
       aiHandoff: 'Generate AI Prompt এই সেশনের মেটাডেটা নিয়ম থেকে একটি প্রস্তুত প্রম্পট বানায়। কপি করুন, এক্সপোর্ট করা ফাইল সংযুক্ত করুন এবং দুটোই অন্য AI-তে পেস্ট করুন, যাতে মেটাডেটা তৈরি হয়।',
       creativeStudio: 'Lensa Creative Studio একটি রেফারেন্স অ্যাসেট থেকে তিনটি মৌলিক ধারণা বানায়, তারপর আপনার পছন্দের জন্য প্রোডাকশন প্রম্পট। এটি ধর্মীয় অনুষ্ঠান, মুখ, হাত এবং পড়া যায় এমন লেখা ব্লক করে।',
       ads: 'বিজ্ঞাপনের কারণে StockLensa বিনামূল্যে চলে। এগুলো অনুসন্ধানে বাধা দেয় না, নিজে থেকে শব্দ বাজায় না এবং সার্চ বার বা ফলাফল ঢাকে না।'

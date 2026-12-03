@@ -88,13 +88,16 @@
       metaStrategy: 'Metadata Strategy',
       fromCurrentOutput: 'From current output',
       fromCurrentOutputNote: 'These numbers are computed from the assets shown on this page right now — not from trends, the saved pool, or history.',
-      basedOn: 'Based on {n} assets',
+      basedOn: 'Based on {n_assets}',
+      asset_one: 'asset',
+      asset_many: 'assets',
       titleLength: 'Title length',
       keywordCount: 'Keyword count',
       min: 'Min', max: 'Max', avg: 'Average',
       topKeywords: 'Top repeated keywords',
       keyword: 'Keyword', uses: 'Assets using it',
       perType: 'Breakdown by file type',
+      singleType: 'All {n_assets} are {type}.',
       fileType: 'File type', assets: 'Assets', downloads: 'Downloads',
       noAssets: 'No assets to analyse yet.',
       generatePrompt: 'Generate AI Prompt',
@@ -126,7 +129,7 @@
       snapshotLoading: 'Loading history…',
       selection: 'Selected', selectAll: 'Select all', clearSelection: 'Clear',
       exportSelected: 'Export selected',
-      infoInsight: 'Title and keyword ranges are measured from the assets currently shown. A short title range means the contributor writes similar-length titles; a wide range means mixed lengths.',
+      infoInsight: 'Title length, keyword count, the most repeated keywords and the breakdown by file type are all measured from the assets currently shown. A short title range means the contributor writes similar-length titles; a wide range means mixed lengths.',
       infoHandoff: 'The prompt carries only this session’s numbers. Add your own rules by editing the text before copying.',
       infoBadge: 'Checks the shown assets for repeated asset IDs and for the same title by the same contributor.',
       infoSnapshot: 'A snapshot records the download count observed on a date. Seven- and thirty-day changes need observations separated by those periods.',
@@ -137,13 +140,16 @@
       metaStrategy: 'Metadata Strategy',
       fromCurrentOutput: 'Maujooda output se',
       fromCurrentOutputNote: 'Ye numbers is waqt page par dikhaye gaye assets se calculate huwe hain — trends, saved pool ya history se nahi.',
-      basedOn: '{n} assets ki buniyad par',
+      basedOn: '{n_assets} ki buniyad par',
+      asset_one: 'asset',
+      asset_many: 'assets',
       titleLength: 'Title ki length',
       keywordCount: 'Keywords ki tadaad',
       min: 'Kam', max: 'Zyada', avg: 'Average',
       topKeywords: 'Sab se zyada repeat hone wale keywords',
       keyword: 'Keyword', uses: 'Kitne assets mein',
       perType: 'File type ke mutabiq tafseel',
+      singleType: 'Sab {n_assets} {type} hain.',
       fileType: 'File type', assets: 'Assets', downloads: 'Downloads',
       noAssets: 'Abhi analyse karne ke liye koi asset nahi.',
       generatePrompt: 'AI Prompt Banayein',
@@ -175,7 +181,7 @@
       snapshotLoading: 'History load ho rahi hai…',
       selection: 'Selected', selectAll: 'Sab select karein', clearSelection: 'Clear',
       exportSelected: 'Selected export karein',
-      infoInsight: 'Title aur keyword ranges maujooda assets se measure huwe hain. Chhoti range ka matlab hai contributor ek jaisi length ke titles likhta hai; bari range ka matlab mixed lengths.',
+      infoInsight: 'Title ki length, keywords ki tadaad, sab se zyada repeat hone wale keywords aur file type ke mutabiq tafseel — sab maujooda assets se measure huwe hain. Chhoti title range ka matlab hai contributor ek jaisi length ke titles likhta hai; bari range ka matlab mixed lengths.',
       infoHandoff: 'Prompt mein sirf is session ke numbers hain. Apne rules copy karne se pehle text edit karke add karein.',
       infoBadge: 'Dikhaye gaye assets mein repeat asset IDs aur aik hi contributor ke aik jaise titles check karta hai.',
       infoSnapshot: 'Snapshot kisi date par observe kiya gaya download count save karta hai. 7 aur 30 din ki tabdeeli ke liye utne faslay ke observations zaroori hain.',
@@ -186,13 +192,16 @@
       metaStrategy: '\u09ae\u09c7\u099f\u09be\u09a1\u09c7\u099f\u09be \u0995\u09cc\u09b6\u09b2',
       fromCurrentOutput: 'বর্তমান আউটপুট থেকে',
       fromCurrentOutputNote: 'এই সংখ্যাগুলো এই মুহূর্তে পাতায় দেখানো অ্যাসেট থেকেই হিসাব করা হয়েছে — ট্রেন্ড, সংরক্ষিত পুল বা ইতিহাস থেকে নয়.',
-      basedOn: '{n}টি অ্যাসেটের ভিত্তিতে',
+      basedOn: '{n_assets}ের ভিত্তিতে',
+      asset_one: 'টি asset',
+      asset_many: 'টি asset',
       titleLength: 'Title-এর দৈর্ঘ্য',
       keywordCount: 'Keyword সংখ্যা',
       min: 'সর্বনিম্ন', max: 'সর্বোচ্চ', avg: 'গড়',
       topKeywords: 'সবচেয়ে বেশি পুনরাবৃত্ত keyword',
       keyword: 'Keyword', uses: 'কত অ্যাসেটে আছে',
       perType: 'ফাইলের ধরন অনুযায়ী বিবরণ',
+      singleType: 'সব {n_assets} {type}.',
       fileType: 'ফাইলের ধরন', assets: 'অ্যাসেট', downloads: 'ডাউনলোড',
       noAssets: 'বিশ্লেষণের জন্য এখনও কোনো অ্যাসেট নেই.',
       generatePrompt: 'AI Prompt তৈরি করুন',
@@ -224,7 +233,7 @@
       snapshotLoading: 'ইতিহাস লোড হচ্ছে…',
       selection: 'নির্বাচিত', selectAll: 'সব নির্বাচন করুন', clearSelection: 'Clear',
       exportSelected: 'নির্বাচিত এক্সপোর্ট',
-      infoInsight: 'Title ও keyword range বর্তমানে দেখানো অ্যাসেট থেকে মাপা হয়েছে. ছোট range মানে contributor একই দৈর্ঘ্যের title লেখেন; বড় range মানে মিশ্র দৈর্ঘ্য.',
+      infoInsight: 'Title-এর দৈর্ঘ্য, keyword সংখ্যা, সবচেয়ে বেশি পুনরাবৃত্ত keyword এবং ফাইলের ধরন অনুযায়ী বিবরণ — সব বর্তমানে দেখানো অ্যাসেট থেকে মাপা হয়েছে. ছোট title range মানে contributor একই দৈর্ঘ্যের title লেখেন; বড় range মানে মিশ্র দৈর্ঘ্য.',
       infoHandoff: 'Prompt-এ শুধু এই সেশনের সংখ্যা আছে. কপি করার আগে text সম্পাদনা করে নিজের নিয়ম যোগ করুন.',
       infoBadge: 'দেখানো অ্যাসেটে পুনরাবৃত্ত asset ID এবং একই contributor-এর একই title পরীক্ষা করে.',
       infoSnapshot: 'Snapshot একটি নির্দিষ্ট দিনে দেখা download count সংরক্ষণ করে. ৭ ও ৩০ দিনের পরিবর্তন পেতে ওই সময়ের ব্যবধান থাকা observation দরকার.',
@@ -246,6 +255,7 @@
     return (window.SL_META_TEXTS[l] && window.SL_META_TEXTS[l][key]) ||
            window.SL_META_TEXTS.en[key] || key;
   }
+  function nAssets(n){n=Number(n)||0;return fmt(n)+' '+((n===1)?tr('asset_one'):tr('asset_many'))}
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -268,15 +278,19 @@
       catch (e) { ta.remove(); reject(e); }
     });
   }
-  /* Info icon (data-sl-info="key"): click toggles a short explanation in the
-     user's language. Same pattern as enhancements.js .sl-info bubbles. */
+  /* Info icon (data-slmeta-info="key"): click toggles a short explanation in
+     the user's language. Same pattern as enhancements.js .sl-info bubbles.
+     NOTE: the attribute is deliberately NOT data-sl-info — stocklensa-info.js
+     (SLInfo) converts every [data-sl-info] node into a second info button,
+     which duplicated every meta.js icon (two (i) icons, the second showing a
+     generic unrelated tooltip). Meta buttons use their own namespace. */
   function infoBtn(key) {
-    return '<span class="sl-meta-help"><button class="sl-meta-info" type="button" aria-label="Info" data-sl-info="' + esc(key) + '">i</button>' +
+    return '<span class="sl-meta-help"><button class="sl-meta-info" type="button" aria-label="Info" data-slmeta-info="' + esc(key) + '">i</button>' +
       '<span class="sl-meta-pop" role="tooltip">' + esc(tr(key)) + '</span></span>';
   }
   function bindInfoClicks(root) {
     (root || document).addEventListener('click', function (e) {
-      var b = e.target.closest ? e.target.closest('[data-sl-info]') : null;
+      var b = e.target.closest ? e.target.closest('[data-slmeta-info]') : null;
       if (!b) {
         if (root === document) document.querySelectorAll('.sl-meta-help.open').forEach(function (x) { x.classList.remove('open'); });
         return;
@@ -401,7 +415,9 @@
     var ins = computeInsight(assets);
     ensureStyles();
     if (!ins.sampleSize) { el.innerHTML = '<div class="sl-meta-panel"><p class="muted">' + esc(tr('noAssets')) + '</p></div>'; return ins; }
-    var rows = Object.keys(ins.byType).sort(function (a, b) { return ins.byType[b].count - ins.byType[a].count; }).map(function (t) {
+    var typeKeys = Object.keys(ins.byType).sort(function (a, b) { return ins.byType[b].count - ins.byType[a].count; });
+    var singleType = typeKeys.length === 1 ? typeKeys[0] : null;
+    var rows = typeKeys.map(function (t) {
       var b = ins.byType[t];
       return '<tr><td><b>' + esc(t) + '</b></td><td>' + fmt(b.count) + '</td><td>' + b.title.min + '–' + b.title.max + '</td><td>' + b.keywords.min + '–' + b.keywords.max + '</td><td>' + fmt(b.downloads) + '</td></tr>';
     }).join('');
@@ -410,21 +426,21 @@
     }).join('');
     el.innerHTML =
       '<section class="sl-meta-panel' + (opts.highlight ? ' sl-meta-panel--highlight' : '') + '" data-slmeta-insight>' +
-      '<div class="sl-meta-head"><h3>' + esc(tr('insightTitle')) + ' ' + infoBtn('infoInsight') + '</h3>' + (opts.highlight ? '<span class="sl-meta-strategy-tag">' + esc(tr('metaStrategy')) + '</span>' : '') +
-      '<span class="sl-meta-source">' + esc(tr('fromCurrentOutput')) + '</span></div>' +
+      '<div class="sl-meta-head"><div class="sl-meta-head-title"><h3>' + esc(tr('insightTitle')) + ' ' + infoBtn('infoInsight') + '</h3></div>' + (opts.highlight ? '<div class="sl-meta-head-tags"><span class="sl-meta-strategy-tag">' + esc(tr('metaStrategy')) + '</span></div>' : '') + '</div>' +
       '<p class="sl-meta-note">' + esc(tr('fromCurrentOutputNote')) + '</p>' +
-      '<p class="sl-meta-sample">' + esc(tr('basedOn').replace('{n}', fmt(ins.sampleSize))) + '</p>' +
+      '<p class="sl-meta-sample">' + esc(tr('basedOn').replace('{n_assets}', nAssets(ins.sampleSize))) + '</p>' +
       '<div class="sl-meta-grid">' +
       '<div class="sl-meta-stat"><span>' + esc(tr('titleLength')) + '</span><b>' + ins.title.min + '–' + ins.title.max + '</b><small>' + esc(tr('avg')) + ': ' + fmtNum(ins.title.avg) + '</small></div>' +
       '<div class="sl-meta-stat"><span>' + esc(tr('keywordCount')) + '</span><b>' + ins.keywords.min + '–' + ins.keywords.max + '</b><small>' + esc(tr('avg')) + ': ' + fmtNum(ins.keywords.avg) + '</small></div>' +
-      '<div class="sl-meta-stat"><span>' + esc(tr('downloads')) + '</span><b>' + fmt(ins.downloads.total) + '</b><small>' + esc(tr('avg')) + ': ' + fmtNum(ins.downloads.avg) + '</small></div>' +
       '</div>' +
-      '<div class="sl-meta-two-col">' +
-      '<div><h4>' + esc(tr('topKeywords')) + '</h4>' +
+      '<div class="sl-meta-two-col' + (opts.hideTopKeywords ? ' sl-meta-two-col--single' : '') + '">' +
+      (opts.hideTopKeywords ? '' : '<div><h4>' + esc(tr('topKeywords')) + '</h4>' +
       (kwRows ? '<div class="sl-table-wrap"><table class="sl-table sl-meta-table"><thead><tr><th>' + esc(tr('keyword')) + '</th><th>' + esc(tr('uses')) + '</th><th>%</th></tr></thead><tbody>' + kwRows + '</tbody></table></div>' : '<p class="muted">—</p>') +
-      '</div>' +
+      '</div>') +
       '<div><h4>' + esc(tr('perType')) + '</h4>' +
-      '<div class="sl-table-wrap"><table class="sl-table sl-meta-table"><thead><tr><th>' + esc(tr('fileType')) + '</th><th>' + esc(tr('assets')) + '</th><th>' + esc(tr('titleLength')) + '</th><th>' + esc(tr('keywordCount')) + '</th><th>' + esc(tr('downloads')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      (singleType
+        ? '<p class="sl-meta-single-type">' + esc(tr('singleType').replace('{n_assets}', nAssets(ins.sampleSize)).replace('{type}', singleType)) + '</p>'
+        : '<div class="sl-table-wrap"><table class="sl-table sl-meta-table"><thead><tr><th>' + esc(tr('fileType')) + '</th><th>' + esc(tr('assets')) + '</th><th>' + esc(tr('titleLength')) + '</th><th>' + esc(tr('keywordCount')) + '</th><th>' + esc(tr('downloads')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>') +
       '</div></div>' +
       (opts.hideActions ? '' :
       '<div class="sl-meta-actions">' +
@@ -492,7 +508,7 @@
       '<div class="sl-meta-modal-head"><h2 id="slMetaHandoffTitle">' + esc(tr('handoffTitle')) + '</h2>' +
       '<button type="button" class="modal-close" data-slmeta-handoff-close aria-label="' + esc(tr('close')) + '">×</button></div>' +
       '<p class="muted small">' + esc(tr('handoffIntro')) + '</p>' +
-      '<span class="sl-meta-source">' + esc(tr('fromCurrentOutput')) + ' · ' + esc(tr('basedOn').replace('{n}', fmt(insight ? insight.sampleSize : 0))) + '</span>' +
+      '<span class="sl-meta-source">' + esc(tr('fromCurrentOutput')) + ' · ' + esc(tr('basedOn').replace('{n_assets}', nAssets(insight ? insight.sampleSize : 0))) + '</span>' +
       '<textarea id="slMetaHandoffText" rows="16" spellcheck="false">' + esc(buildHandoffPrompt(insight, assets)) + '</textarea>' +
       '<div class="sl-meta-sticky-bar">' +
       '<button type="button" class="btn" data-slmeta-handoff-copy>' + esc(tr('copyPrompt')) + '</button>' +
@@ -993,19 +1009,25 @@
       '.sl-meta-panel--highlight{border-color:var(--accent,#f43f5e);box-shadow:0 0 0 3px rgba(244,63,94,.14)}',
       '.sl-meta-strategy-tag{display:inline-block;background:linear-gradient(90deg,#f43f5e,#f59e0b);color:#fff;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}',
       '.sl-meta-panel h3,.sl-meta-panel h4{margin:0 0 8px}',
-      '.sl-meta-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}',
+      '.sl-meta-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}',
+      '.sl-meta-head-title{display:flex;align-items:center;gap:8px;min-width:0}',
+      '.sl-meta-head-title h3{margin:0}',
+      '.sl-meta-head-tags{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
       '.sl-meta-source{display:inline-block;background:var(--accent,#f43f5e);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}',
       '.sl-meta-note{color:var(--muted,#94a3b8);font-size:13px;margin:6px 0}',
       '.sl-meta-sample{font-size:13px;font-weight:700;margin:4px 0 12px}',
-      '.sl-meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}',
+      '.sl-meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:14px}',
       '.sl-meta-stat{background:var(--surface3,#16213a);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px}',
       '.sl-meta-stat span{font-size:12px;color:var(--muted,#94a3b8)}',
       '.sl-meta-stat b{font-size:18px}',
       '.sl-meta-stat small{font-size:12px;color:var(--muted,#94a3b8)}',
       '.sl-meta-two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}',
-      '@media (max-width:640px){.sl-meta-two-col{grid-template-columns:1fr}}',
-      '.sl-meta-table{width:100%;border-collapse:collapse;font-size:13px}',
-      '.sl-meta-table th,.sl-meta-table td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--border,#1e293b)}',
+      '.sl-meta-panel .sl-meta-two-col>div{min-width:0}',
+      '.sl-meta-two-col--single{grid-template-columns:1fr}',
+      '@media (max-width:900px){.sl-meta-two-col{grid-template-columns:1fr}}',
+      '.sl-meta-panel .sl-meta-table{width:100%;border-collapse:collapse;font-size:13px;min-width:0}',
+      '.sl-meta-panel .sl-meta-table th,.sl-meta-panel .sl-meta-table td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--border,#1e293b)}',
+      '.sl-meta-single-type{color:var(--muted,#94a3b8);font-size:13px;margin:2px 0 0}',
       '.sl-meta-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}',
       '.sl-meta-badge-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}',
       '.sl-meta-badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700}',
@@ -1017,7 +1039,7 @@
       '.sl-meta-selbox{display:inline-flex;align-items:center;gap:4px;font-size:12px;cursor:pointer}',
       '.sl-meta-help{position:relative;display:inline-block}',
       '.sl-meta-info{width:18px;height:18px;border-radius:50%;border:1px solid var(--border,#1e293b);background:transparent;color:inherit;font-size:11px;line-height:1;cursor:pointer}',
-      '.sl-meta-pop{display:none;position:absolute;left:0;top:24px;z-index:60;width:260px;background:var(--surface,#0e1628);border:1px solid var(--border,#1e293b);border-radius:10px;padding:10px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.4)}',
+      '.sl-meta-pop{display:none;position:absolute;left:0;top:24px;z-index:60;width:260px;max-width:calc(100vw - 32px);background:var(--surface,#0e1628);border:1px solid var(--border,#1e293b);border-radius:10px;padding:10px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.4)}',
       '.sl-meta-help.open .sl-meta-pop{display:block}',
       '.sl-meta-overlay{position:fixed;inset:0;background:rgba(2,6,23,.7);display:none;align-items:flex-start;justify-content:center;z-index:80;padding:24px 12px;overflow-y:auto}',
       '.sl-meta-overlay.open{display:flex}',
